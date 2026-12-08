@@ -1,9 +1,13 @@
-# Builds the Windows installer. Push a tag like v1.0.0 to create a draft release with the installer attached,
-# or run it by hand (Actions -> Build installer -> Run workflow) to get the installer as a build artifact.
+# Builds the Windows installer.
+# - A new version on main (electron/package.json changed) or a manual run (Actions -> Build installer -> Run workflow)
+#   gives the installer as a build artifact.
+# - Pushing a tag like v1.0.0 also creates a draft release with the installer attached.
 name: Build installer
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['electron/package.json', 'package.json', 'build-resources/**', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
