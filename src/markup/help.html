@@ -189,6 +189,25 @@
 <div class="help-actions"><button type="button" data-run="#bolt-open">ボルトを開く</button></div>
 </article>
 
+<article data-group="部品・工作" id="help-keyboard">
+<h3>自作キーボード（キー配列・KiCad）</h3>
+<p class="help-lead">ツールバー「部品」の「キーボード」で、キー配列を図面に置き、KiCad 用の配列データ（KLE形式）と基板外形（DXF）を書き出せます。</p>
+<h4>配列を作る</h4>
+<ol class="help-steps">
+<li>「配列」で JIS／ANSI のフルサイズ・テンキーレス・60%、格子配列、テンキー、分割キーボード（段数・列数・親指キー・列のずらしを指定）を選びます。keyboard-layout-editor の Raw data・VIA・QMK info.json を貼り付けて読み込むこともできます。</li>
+<li>スイッチを MX互換（19.05mm 間隔・14mm 角穴）か Kailh Choc（18×17mm 間隔・13.8mm 角穴）から選びます。</li>
+<li>「クリックで配置する」を押し、配列の左上をクリック。キーは1つずつブロックになるので、移動・回転・ミラーで調整でき、部品表にキーのサイズ別の数が出ます。</li>
+</ol>
+<h4>KiCad へ</h4>
+<ol class="help-steps">
+<li>「KiCadへ書き出す」タブで「KLE JSON を保存」。KiCad のプラグイン kbplacer で読み込むと、スイッチ（SW1, SW2…）とダイオードが配列どおりに並びます。Choc のときは kbplacer の Step X / Step Y を 18 / 17 にします。</li>
+<li>「外形を DXF で保存」。余白と角の丸みを指定でき、分割キーボードの左右は別々の外形になります。</li>
+<li>KiCad の「ファイル → インポート → グラフィック」で DXF を選び、レイヤーを Edge.Cuts、配置を「位置を指定」にして SW1 の座標を入力します。DXF の原点は SW1（左上のキー）のスイッチの中心です。</li>
+</ol>
+<div class="help-tip"><b>プレートを作るとき</b>　「スイッチの穴」を描いた図面から外形とネジ穴を足して、SVG（レーザー）や DXF（CNC）で書き出せます。スタビライザーは位置の印だけを描くので、穴の形は使うスタビライザーの資料に合わせて追加してください。</div>
+<div class="help-actions"><button type="button" data-run="#keyboard-open">キーボードを開く</button></div>
+</article>
+
 <article data-group="部品・工作" id="help-blocks">
 <h3>ブロックとレイヤー</h3>
 <ul class="help-list">

@@ -4,7 +4,7 @@
   installCommands();
   function installDynamicInput(){
     const form=$('dyn-input'),input=$('dyn-value'),preview=$('dyn-preview'),hint=$('dyn-hint');
-    const POINT_TOOLS=['line','centerline','rect','circle','polyline','spline','arc','point','ellipse','polygon','hole-tool'];
+    const POINT_TOOLS=['line','centerline','rect','circle','polyline','spline','arc','point','ellipse','polygon','hole-tool','keyboard-place'];
     let open=false,target=null,savedPointer=null;
     const half=(t)=>t.replace(/[０-９＠＃，．－＜ｒＲ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/、/g,',').replace(/\s+/g,'');
     const num=(t)=>{if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t))throw Error('数値として読めません：'+t);const v=Number(t);if(!Number.isFinite(v)||Math.abs(v)>1e7)throw Error('数値が範囲外です');return v;};

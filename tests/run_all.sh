@@ -11,6 +11,7 @@ node t_theme.js | tail -1
 node t_shell.js | tail -1
 node t_holes.js | tail -1
 node t_bolts.js | tail -1
+node t_keyboard.js | tail -1
 node t_nest.js | tail -1
 node t_nest_ui.js | tail -1
 node t_svg.js | tail -1

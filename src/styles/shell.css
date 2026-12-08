@@ -266,3 +266,14 @@
 .app-shell #help-dialog .help-side{overflow:hidden}
 .app-shell #help-dialog #help-nav{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px}
 .app-shell #help-dialog #help-search{height:34px!important;min-height:34px;padding:0 10px!important;flex:none;box-sizing:border-box}
+/* ---- keyboard dialog (same look as 穴・部品) ---- */
+.app-shell #keyboard-dialog{width:560px;max-width:94vw;max-height:92vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.app-shell #keyboard-dialog::backdrop{background:var(--scrim)}
+.app-shell #keyboard-dialog h2{margin:0 0 8px}
+.app-shell #keyboard-dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;font-size:12.5px}
+.app-shell #keyboard-dialog label.check-row{justify-content:flex-start;gap:8px;margin:6px 0}
+.app-shell #keyboard-dialog select{max-width:330px}
+.app-shell #keyboard-dialog input.fmtNum{width:84px}
+.app-shell #keyboard-dialog textarea{width:100%;box-sizing:border-box;font:12px Consolas,'Cascadia Mono',monospace;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px}
+.app-shell #keyboard-dialog .form-heading{margin:16px 0 4px}
+.app-shell #keyboard-dialog .dialog-actions{flex-wrap:wrap}

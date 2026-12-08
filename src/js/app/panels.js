@@ -1,7 +1,7 @@
   function renderPanel() {
-    if (tool === "hole-tool") {
+    if (tool === "hole-tool" || tool === "keyboard-place") {
       $("geometry").hidden = true;
-      $("instruction").textContent = window.holeInstruction ? window.holeInstruction() : "";
+      $("instruction").textContent = tool === "keyboard-place" ? keyboardInstruction() : window.holeInstruction ? window.holeInstruction() : "";
       return;
     }
     if (tool === "paste") {
