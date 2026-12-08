@@ -35,6 +35,9 @@ const {openApp}=require('./helpers');const assert=require('assert');const fs=req
  const groups=await p.evaluate(()=>{const k=K.drawingKeys(false);return {sw:k[0].sw.name,outlines:K.outline(k,4,2,'hull').filter(e=>e.type==='arc').length};});
  console.log('split',groups);assert.equal(groups.sw,'Choc');
  const kle2=await p.evaluate(()=>K.toKLE(K.drawingKeys(false)));const rt=await p.evaluate(k=>K.keysFrom(JSON.parse(k)).filter(x=>x.r).length,kle2);assert.equal(rt,4,'rotated keys keep r/rx/ry');
+ // ortholinear sizes (and the 2u middle space)
+ for(const [id,n] of [['ortho-4x10',40],['ortho-4x12',48],['ortho-5x12',60],['ortho-5x14',70],['ortho-5x15',75],['ortho-6x15',90]]){const c=await p.evaluate(id=>K.keysFrom(K.presetRows(id)).length,id);assert.equal(c,n,id);}
+ await p.click('#keyboard-open');await p.click('#kb-tab-make');await p.selectOption('#kb-preset','ortho-5x14');await p.selectOption('#kb-switch','mx');await p.check('#kb-mit');assert(/^69キー・266.7 × 95.25 mm/.test(await p.textContent('#kb-summary')));await p.uncheck('#kb-mit');await p.click('#kb-cancel');
  // parsers: relaxed KLE raw data, VIA, QMK
  const n1=await p.evaluate(()=>K.keysFrom(K.parseText('["Esc","Q"],[{w:1.5},"Tab"]')).length);assert.equal(n1,3);
  const n2=await p.evaluate(()=>K.keysFrom({layouts:{keymap:[["0,0","0,1"],["1,0"]]}}).length);assert.equal(n2,3);

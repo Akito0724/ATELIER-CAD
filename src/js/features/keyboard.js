@@ -46,12 +46,25 @@ function kbPresetRows(id){
   case 'jis-full':return [[...F,...NAV0],[...y,...J1,...NAV1,...NUM1],[...J2,...NAV2,...NUM2],[...J3,{x:4.75},...NUM3],[...J4,{x:1.25},'↑',{x:1.25},...NUM4],[...J5,{x:0.25},'←','↓','→',{x:0.25},...NUM5]];
   case 'jis-tkl':return [[...F,...NAV0],[...y,...J1,...NAV1],[...J2,...NAV2],J3,[...J4,{x:1.25},'↑'],[...J5,{x:0.25},'←','↓','→']];
   case 'jis-60':return [J1,J2,J3,J4,J5];
-  case 'ortho-4x12':return [['Tab','Q','W','E','R','T','Y','U','I','O','P','BS'],['Esc','A','S','D','F','G','H','J','K','L',';',"'"],['Shift','Z','X','C','V','B','N','M',',','.','/','Enter'],['Ctrl','Win','Alt','Fn','Lower','Space','Space','Raise','←','↓','↑','→']];
-  case 'ortho-5x12':return [['`','1','2','3','4','5','6','7','8','9','0','Del'],...kbPresetRows('ortho-4x12')];
+  case 'ortho-4x10':case 'ortho-4x12':case 'ortho-5x12':case 'ortho-5x14':case 'ortho-5x15':case 'ortho-6x15':return kbOrthoRows(id);
   case 'numpad':return [['Num','/','*','-'],['7','8','9',{h:2},'+'],['4','5','6'],['1','2','3',{h:2},'Enter'],[{w:2},'0','.']];
  }
  throw Error('配列が見つかりません');
 }
+// Ortholinear (格子) layouts: every key 1u on a square grid. The labels follow the usual QWERTY places.
+function kbOrthoRows(id){
+ const R={
+  '4x10':[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L',';'],['Z','X','C','V','B','N','M',',','.','/'],['Ctrl','Win','Alt','Lower','Space','Space','Raise','Alt','Fn','Enter']],
+  '4x12':[['Tab','Q','W','E','R','T','Y','U','I','O','P','BS'],['Esc','A','S','D','F','G','H','J','K','L',';',"'"],['Shift','Z','X','C','V','B','N','M',',','.','/','Enter'],['Ctrl','Win','Alt','Fn','Lower','Space','Space','Raise','←','↓','↑','→']],
+  '5x14':[['Esc','1','2','3','4','5','6','7','8','9','0','-','=','BS'],['Tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\'],['Caps','A','S','D','F','G','H','J','K','L',';',"'",'Enter','PgUp'],['Shift','Z','X','C','V','B','N','M',',','.','/','Shift','↑','PgDn'],['Ctrl','Win','Alt','Fn','Lower','Space','Space','Raise','Alt','Menu','Ctrl','←','↓','→']]};
+ R['5x12']=[['`','1','2','3','4','5','6','7','8','9','0','Del'],...R['4x12']];
+ // 15 columns: a middle column (Home/End/...) between the hands
+ R['5x15']=R['5x14'].map((r,i)=>[...r.slice(0,7),['Home','End','Ins','Del','Space'][i],...r.slice(7)]);
+ R['6x15']=[['Esc','F1','F2','F3','F4','F5','F6','PrtSc','F7','F8','F9','F10','F11','F12','Pause'],...R['5x15']];
+ return R[id.replace('ortho-','')].map(r=>[...r]);
+}
+// Joins the two middle 1u space keys of the bottom row into one 2u key (the common "MIT" bottom row).
+function kbMergeSpace(rows){const last=rows.at(-1),i=last.findIndex((t,k)=>t==='Space'&&last[k+1]==='Space');if(i<0)return rows;return [...rows.slice(0,-1),[...last.slice(0,i),{w:2},'Space',...last.slice(i+2)]];}
 // Split keyboard with column stagger (generic, all values chosen by the user).
 function kbSplitKeys({rows=3,cols=6,thumbs=3,angle=10,stagger='std',gap=40,pitch}){
  const STAG={std:[0,0,0.25,0.375,0.25,0.125],mild:[0,0,0.125,0.25,0.125,0],none:[0,0,0,0,0,0]}[stagger]||[0,0,0,0,0,0];
@@ -248,12 +261,12 @@ function kbDownload(name,text,type){const u=URL.createObjectURL(new Blob([text],
   const p=$('kb-preset').value;
   if(p==='split')return kbSplitKeys({rows:+$('kb-rows').value,cols:+$('kb-cols').value,thumbs:+$('kb-thumbs').value,angle:+$('kb-thumb-angle').value||0,stagger:$('kb-stagger').value,gap:+$('kb-gap').value||0,pitch:sw()});
   if(p==='kle')return kbKeysFrom(kbParseText($('kb-kle-text').value));
-  return kbKeysFrom(kbPresetRows(p));
+  const rows=kbPresetRows(p);return kbKeysFrom(p.startsWith('ortho-')&&$('kb-mit').checked?kbMergeSpace(rows):rows);
  }
- function summary(){$('kb-split').hidden=$('kb-preset').value!=='split';$('kb-kle').hidden=$('kb-preset').value!=='kle';
+ function summary(){$('kb-split').hidden=$('kb-preset').value!=='split';$('kb-mit-row').hidden=!$('kb-preset').value.startsWith('ortho-');$('kb-kle').hidden=$('kb-preset').value!=='kle';
   try{const k=keys(),b=kbLayout(k,sw());$('kb-summary').textContent=`${k.length}キー・${kbFmt(b.widthMM)} × ${kbFmt(b.heightMM)} mm（${sw().name}）`;$('kb-place').disabled=false;}
   catch(e){$('kb-summary').textContent=$('kb-preset').value==='kle'&&!$('kb-kle-text').value.trim()?'KLEデータを貼り付けてください':e.message;$('kb-place').disabled=true;}}
- for(const id of ['kb-preset','kb-switch','kb-rows','kb-cols','kb-thumbs','kb-thumb-angle','kb-stagger','kb-gap','kb-kle-text'])$(id).addEventListener('input',summary);
+ for(const id of ['kb-mit','kb-preset','kb-switch','kb-rows','kb-cols','kb-thumbs','kb-thumb-angle','kb-stagger','kb-gap','kb-kle-text'])$(id).addEventListener('input',summary);
  $('kb-kle-text').addEventListener('keydown',e=>e.stopPropagation());
  $('kb-kle-file').onchange=async()=>{const f=$('kb-kle-file').files[0];if(!f)return;$('kb-kle-text').value=await f.text();summary();};
  $('kb-place').onclick=()=>{try{if(!$('kb-outline').checked&&!$('kb-cutout').checked)throw Error('キーの外形かスイッチの穴のどちらかは描いてください');
