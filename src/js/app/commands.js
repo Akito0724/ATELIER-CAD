@@ -55,6 +55,7 @@
       b.setAttribute("aria-pressed", String(b.dataset.tool === displayTool47));
     });
     $("tool-label").textContent = pointDimension47?"2点寸法":names2[t];
+    syncContextChip();
     if (repeatTools.includes(t)) beginRepeat(t);
     if (sketchTools.includes(t)) {
       selected.clear();

@@ -19,6 +19,4 @@ function placeMenu(button,panel){
  }
  document.addEventListener('click',e=>{if(!e.target.closest('.menu60'))closeMenus();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();},true);
- // Diagnostics rows exist only in the desktop app; the app un-hides them there.
- for(const b of [$('diag-logs58'),$('diag-compat58')]){const sync=()=>{b.style.display=b.hasAttribute('hidden')?'none':'';};new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['hidden']});sync();}
 })();

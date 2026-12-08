@@ -759,7 +759,7 @@ header .files #save{color:var(--accent)}
 #command-history43{margin:0;padding:7.2px 9px;max-height:144px;overflow:auto;border-top:0.9px solid var(--border);font:9px/1.7 sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 #command43 [hidden]{display:none!important}
 /* v044 icon-only commands and a single file/tab header */
-body>header{display:flex;flex-wrap:nowrap!important;justify-content:flex-start;gap:10.8px!important;height:34.2px;min-height:34.2px!important;padding:0 9px!important;overflow:hidden;box-sizing:border-box}
+body>header{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:10.8px!important;height:34.2px;min-height:34.2px!important;padding:0 9px!important;overflow:hidden;box-sizing:border-box}
 body>header>.files{flex:0 0 auto;gap:4.5px!important}
 body>header>.documentbar{display:flex;flex:1 1 0;min-width:0;height:32.4px;padding:0;gap:3.6px;border:0;background:transparent!important;overflow:hidden;align-items:center}
 body>header .documentbar #document-tabs{flex:0 1 auto;width:max-content;max-width:calc(100% - 28.8px);height:30.6px;min-width:0;padding:2.7px 0;box-sizing:border-box}

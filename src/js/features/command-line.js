@@ -20,3 +20,15 @@
       else if(e.key==='Enter'&&tool==='select'&&last){stop();execute('');}
     },true);
   }
+
+(function installCommandAutoHide56(){
+ // The command line is for keyboard users: hidden until a letter is typed (or always shown if the setting is on).
+ const box=$('command43'),input=$('command-input43'),always=$('command-always56');
+ let on=false;try{on=localStorage.getItem('atelier-command-always')==='1';}catch{}always.checked=on;
+ const apply=()=>{box.classList.toggle('cmd-auto56',!always.checked);};
+ always.onchange=()=>{try{localStorage.setItem('atelier-command-always',always.checked?'1':'0');}catch{}apply();};
+ input.addEventListener('focus',()=>box.classList.add('cmd-open56'));
+ input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==input&&!box.contains(document.activeElement)&&$('command-history43').hidden)box.classList.remove('cmd-open56');},150));
+ $('command-expand43').addEventListener('click',()=>box.classList.add('cmd-open56'));
+ apply();
+})();

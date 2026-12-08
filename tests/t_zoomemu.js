@@ -18,4 +18,5 @@ const {chromium,url}=require('./helpers');
   console.log(`page zoom ${z}: click→座標一致=${ok} (browser build: scale select disabled=${disabled}) errors=${errs.length}`);
   await b.close(); if(!ok||errs.length)process.exitCode=1;
  }
+ if(!process.exitCode)console.log('PASS zoom');
 })();
