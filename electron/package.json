@@ -1,1 +1,1 @@
-{"name": "atelier-cad", "productName": "ATELIER CAD", "version": "0.65.2", "description": "ATELIER 2D CAD for Windows", "author": "ATELIER", "private": true, "main": "main.cjs", "license": "GPL-3.0-or-later", "homepage": "https://github.com/Akito0724/ATELIER-CAD"}
+{"name": "atelier-cad", "productName": "ATELIER CAD", "version": "0.65.3", "description": "ATELIER 2D CAD for Windows", "author": "ATELIER", "private": true, "main": "main.cjs", "license": "GPL-3.0-or-later", "homepage": "https://github.com/Akito0724/ATELIER-CAD"}
