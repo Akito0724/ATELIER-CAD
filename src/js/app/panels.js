@@ -222,32 +222,9 @@
     if (start && ["line", "centerline", "rect", "circle", "move", "copy"].includes(tool)) guide2 = tool === "circle" ? "\u5186\u5468\u4E0A\u306E\u70B9\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : tool === "move" || tool === "copy" ? tool === "copy" ? "\u914D\u7F6E\u5148\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u7D9A\u3051\u3066\u8907\u5199\u3001Esc\u3067\u7D42\u4E86\u3002" : "\u79FB\u52D5\u5148\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : "\u7D42\u70B9\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
     if(tool==="balloon")guide2=balloonState42?"番号の配置位置をクリック":"対象の図形 → 番号の配置位置をクリック";if(tool==="basecopy")guide2="コピーの基準点をクリック。貼り付けはCtrl＋V";if(tool==="bom-place")guide2="部品表の左上をクリック";$("operation-guide").textContent = names2[tool] + "：" + guide2;
   }
-  function selectMenu(tab) {
-    $("sketch-workbench").hidden = tab !== "sketch";
-    for (const name of ["sketch", "favorites", "layout", "output", "settings"]) {
-      const active = name === tab;
-      $("menu-" + name).hidden = !active;
-      $("tab-" + name).setAttribute("aria-selected", String(active));
-      $("tab-" + name).tabIndex = active ? 0 : -1;
-    }
-    layoutRibbon();
-  }
-  function toggleProperties(open) {
-    if(!open&&productUI?.pinned('properties'))return;if (open) {
-      closePaperSettings();
-      toggleAids(false);
-      showLayers(false);
-      draw();
-    }
-    $("properties").hidden = !open;
-    $("toggle-properties").setAttribute("aria-expanded", String(open));
-    if (!open && $("properties").contains(document.activeElement)) $("toggle-properties").focus();
-  }
   function toggleAids(open) {
     if(!open&&productUI?.pinned('aid-settings'))return;if (open) {
       closePaperSettings();
-      toggleProperties(false);
-      showLayers(false);
       draw();
     }
     $("aid-settings").hidden = !open;
@@ -255,20 +232,6 @@
     if (open) $("close-aids").focus();
     else if ($("aid-settings").contains(document.activeElement)) $("toggle-aids").focus();
   }
-  document.querySelectorAll("[data-menu]").forEach((b) => {
-    b.onclick = () => selectMenu(b.dataset.menu);
-    b.addEventListener("keydown", (e) => {
-      const tabs = ["sketch", "favorites", "layout", "output", "settings"], i = tabs.indexOf(b.dataset.menu);
-      if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-        e.preventDefault();
-        const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
-        selectMenu(tabs[next]);
-        $("tab-" + tabs[next]).focus();
-      }
-    });
-  });
-  $("toggle-properties").onclick = () => toggleProperties($("properties").hidden);
-  $("close-properties").onclick = () => toggleProperties(false);
   $("toggle-aids").onclick = () => toggleAids($("aid-settings").hidden);
   $("close-aids").onclick = () => toggleAids(false);
   $("aid-settings").addEventListener("keydown", (e) => {

@@ -3,8 +3,6 @@
   var canvas = $("canvas");
   var ctx = canvas.getContext("2d");
   var selectionDrag = null;
-  var layerWidgetDrag = null;
-  var layerWidgetPosition = null;
   var blockEditTarget = null;
   var blockThumbnailCache = /* @__PURE__ */ new Map();
   var numericState = null;

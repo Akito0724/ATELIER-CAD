@@ -279,13 +279,11 @@
       f.style.left = Math.max(8, Math.min(w - 196, parseFloat(f.style.left) || 8)) + "px";
       f.style.top = Math.max(8, Math.min(h - 136, parseFloat(f.style.top) || 8)) + "px";
     }
-    positionLayerWidget();
     if (paperViewActive) fitPaperView(paperDraft || scaleDraft || drawing.paper);
     else draw();
     for (const id of ["numeric-popup", "measure-popup"]) if (!$(id).hidden) placePopover(id, { x: Math.min(parseFloat($(id).style.left) || 8, w - 240) - 18, y: Math.min(parseFloat($(id).style.top) || 8, h - 280) - 16 });
   }).observe(canvas);
-  $("toggle-layers").onclick = () => showLayers($("layer-panel").hidden);
-  $("close-layers").onclick = () => showLayers(false);
+  $("toggle-layers").onclick = () => showLayers(true);
   $("layer-list").onchange = (e) => {
     const t = e.target;
     if (!t.dataset.layer || t.dataset.setting === "name") return;
@@ -293,14 +291,7 @@
   };
   $("block-create").onclick = beginBlockCreate;
   $("block-explode").onclick = dissolveSelectedBlocks;
-  $("block-library").onclick = () => {
-    if ($("block-panel").hidden) showBlocks();
-    else $("block-panel").hidden = true;
-  };
-  $("block-close").onclick = () => {
-    if (blockState) setTool("select");
-    $("block-panel").hidden = true;
-  };
+  $("block-library").onclick = showBlocks;
   $("block-create-form").onsubmit = prepareBlockBase;
   $("block-scope").onchange = () => {
     blockMessage("");

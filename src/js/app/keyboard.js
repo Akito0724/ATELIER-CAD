@@ -210,7 +210,6 @@
   });
   window.addEventListener("blur", () => {
     middleClick = null;
-    layerWidgetDrag = null;
     selectionDrag = null;
     vertexDrag = null;
     if (dimensionDrag) cancelDimensionEdit();

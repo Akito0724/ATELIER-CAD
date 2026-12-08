@@ -170,17 +170,28 @@
       $("layer-message").textContent = e.message;
     }
   }
+  // The layer list lives in the inspector; "showing" it means switching to its tab.
   function showLayers(show) {
-    if(!show&&productUI?.pinned('layer-panel'))return;if (show) {
-      closePaperSettings();
-      toggleProperties(false);
-      toggleAids(false);
-      draw();
-    }
-    $("layer-panel").hidden = !show;
-    $("toggle-layers").setAttribute("aria-expanded", String(show));
-    if(!show&&productUI?.pinned('layer-panel'))return;if (show) {
-      $("block-panel").hidden = true;
-      renderLayerPanel();
+    if (!show) return;
+    closePaperSettings();
+    showPane("layers");
+    renderLayerPanel();
+  }
+  function layerStateIcon(state) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/>' + (state === "hidden" ? '<path d="M3 3l18 18"/>' : state === "dimmed" ? '<path d="M12 8a4 4 0 0 0 0 8Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="4"/>' : '<circle cx="12" cy="12" r="3"/>') + "</svg>";
+  }
+  function layerLockIcon(locked) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="' + (locked ? "M8 10V7a4 4 0 0 1 8 0v3" : "M8 10V7a4 4 0 0 1 8 0") + '"/><path d="M12 14v3"/></svg>';
+  }
+  function cycleDisplay(id) {
+    try {
+      const next = validateLayers(drawing.layers.map((l) => l.id === id ? cycleLayerDisplay(l) : l));
+      drawing.commit(drawing.entities, drawing.blocks, next);
+      anchorSource = null;
+      clearAid();
+      update();
+      status("\u30EC\u30A4\u30E4\u30FC\u306E\u8868\u793A\u72B6\u614B\u3092\u5909\u66F4\u3057\u307E\u3057\u305F");
+    } catch (e) {
+      status(e.message);
     }
   }

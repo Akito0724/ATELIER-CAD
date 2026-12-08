@@ -155,3 +155,4 @@
 @media(max-width:1250px){.shell60 .snap60-title{display:none}.shell60 .snap60-chip{padding:0 7px}.shell60 footer.status60{gap:8px}}
 @media(max-width:1060px){.shell60 #inspector60{width:270px}.shell60 footer #count{display:none}}
 
+.shell60 .field60{white-space:nowrap}.shell60 .field60 select{flex:0 0 auto;width:170px}

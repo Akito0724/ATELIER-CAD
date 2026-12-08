@@ -83,7 +83,6 @@ function boltSummary60(){const sp=boltSpec60(),g=boltShapes60(sp.kind,sp.size,sp
  kind.addEventListener('change',()=>{fill();upd();});for(const el of [size,len,$('bolt-view60'),$('bolt-dir60')])el.addEventListener('input',upd),el.addEventListener('change',upd);
  fill();note();
  $('bolt-open60').onclick=()=>{fill();upd();window.openBoltDialog60();upd();};
- const b=$('bolt-open60');b.dataset.simple56='1';layoutRibbon();
  window.bolts60=BOLTS60;window.boltShapes60=boltShapes60;
 })();
 

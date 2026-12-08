@@ -36,8 +36,8 @@
       $2("output-dialog").showModal();
       if (mode === "print") preview();
     }
-    $2("print-drawing").onclick = () => open("print");
-    $2("export-dxf").onclick = () => open("dxf");
+    $2("menu-print").onclick = () => open("print");
+    $2("menu-dxf").onclick = () => open("dxf");
     $2("output-close").onclick = close;
     $2("output-color").onchange = preview;
     $2("output-dialog").addEventListener("cancel", () => {

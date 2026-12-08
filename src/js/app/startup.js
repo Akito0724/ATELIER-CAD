@@ -1,7 +1,5 @@
   panel();
   update();
-  new ResizeObserver(layoutRibbon).observe($("menu-sketch"));
-  layoutRibbon();
   $("geometry").addEventListener("change", (e) => {
     if (e.target.name === "vertexIndex") {
       const entity2 = drawing.entities.find((q) => selected.has(q.id)), p = entity2?.vertices?.[Number(e.target.value)];
@@ -79,6 +77,4 @@
     $("layer-delete-form").hidden = true;
   };
   installOutputUI(() => ({ entities: drawing.entities, layers: drawing.layers, paper: drawing.paper, name: documentName }));
-  new ResizeObserver(layoutRibbon).observe($("menu-layout"));
-  new ResizeObserver(layoutRibbon).observe($("menu-settings"));
   fitPaperView();

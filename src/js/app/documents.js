@@ -1,19 +1,5 @@
-  function layoutRibbon() {
-    for (const id of ["menu-sketch", "menu-favorites", "menu-layout", "menu-output", "menu-settings"]) {
-      const el = $(id);
-      if (el.hidden || !el.querySelectorAll) continue;
-      const groups = [...el.querySelectorAll(".sketch-group")].filter((g) => getComputedStyle(g).display !== "none");
-      const width2 = groups.reduce((s, g) => {
-        const n2 = [...g.querySelectorAll(".tool-tile")].filter((t) => getComputedStyle(t).display !== "none").length;
-        return s + (n2 ? n2 * 51.2 + Math.max(0, n2 - 1) * 6.4 + 20 : Math.max(144, g.scrollWidth || 0));
-      }, 0) + 19.2;
-      const room = id === "menu-sketch" && window.innerWidth > 720 ? $("sketch-workbench").clientWidth - 280 : el.clientWidth;
-      el.classList.toggle("two-rows", width2 > room || el.classList.contains("simple56"));
-    }
-    requestAnimationFrame(() => window.refreshRibbonScroll56?.());
-  }
   function update() {
-    productUI?.refresh();renderLayerWidget();
+    productUI?.refresh();
     renderAppearanceControls();
     renderObjectProperties();
     refreshPaperUI();

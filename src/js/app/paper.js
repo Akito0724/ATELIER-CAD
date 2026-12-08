@@ -196,10 +196,7 @@
   function openPaperSettings(mode = "paper") {
     closeScalePopup();
     setTool("select");
-    toggleProperties(false);
     toggleAids(false);
-    showLayers(false);
-    $("block-panel").hidden = true;
     paperDraft = structuredClone(drawing.paper);
     fillPaperSettings(paperDraft);
     selectPaperPane(mode);
@@ -330,7 +327,6 @@
   $("paper-pane-tab").onclick = () => selectPaperPane("paper");
   $("title-pane-tab").onclick = () => selectPaperPane("title");
   $("layout-title-edit").onclick = () => openPaperSettings("title");
-  $("layout-print").onclick = () => $("print-drawing").click();
   function toggleFramePart(part) {
     closePaperSettings();
     const f = drawing.paper.frame, active = part === "borderVisible" ? f.template !== "none" && f.borderVisible !== false : !["none", "border"].includes(f.template) && f.titleVisible !== false;

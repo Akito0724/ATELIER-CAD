@@ -52,10 +52,7 @@
     }
     return true;
   }
-  $("menu-print").onclick = () => $("print-drawing").onclick();
-  $("menu-dxf").onclick = () => $("export-dxf").onclick();
   $("menu-save").onclick = () => $("save").onclick();
-  new ResizeObserver(layoutRibbon).observe($("menu-output"));
   $("fields").addEventListener("click", (e) => {
     if (e.target.id !== "dimension-apply-existing") return;
     safeAction(() => {

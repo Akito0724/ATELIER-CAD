@@ -5,10 +5,10 @@
 @@include(styles/tones.css)
 @@include(styles/shell.css)
 </style></head><body>
-@@include(markup/header.html)
-@@include(markup/ribbon.html)
-@@include(markup/workspace.html)
-@@include(markup/footer.html)
+@@include(markup/topbar.html)
+@@include(markup/main.html)
+@@include(markup/statusbar.html)
+@@include(markup/menus.html)
 @@include(markup/dialogs.html)
 <script>
 (() => {
@@ -68,7 +68,6 @@
 @@include(js/app/numeric-measure.js)
 @@include(js/app/backup.js)
 @@include(js/app/selection-drag.js)
-@@include(js/app/layer-widget.js)
 @@include(js/app/clipboard.js)
 @@include(js/app/late-features.js)
 @@include(js/features/dynamic-input.js)
@@ -87,9 +86,13 @@
 @@include(js/features/bolts.js)
 @@include(js/features/holes.js)
 @@include(js/features/guide.js)
-@@include(js/features/ribbon-scroll.js)
 @@include(js/features/ui-scale.js)
-@@include(js/features/shell.js)
+@@include(js/shell/menus.js)
+@@include(js/shell/inspector.js)
+@@include(js/shell/toolbar.js)
+@@include(js/shell/statusbar.js)
+@@include(js/shell/palette.js)
+@@include(js/shell/theme.js)
 @@include(js/zz-ready.js)
 })();
 </script></body></html>

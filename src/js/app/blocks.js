@@ -23,8 +23,7 @@
     $("block-library-note").textContent = scope === "common" ? "\u3053\u306EPC\u30FB\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u3067\u5171\u901A\u3002\u5927\u5207\u306A\u30D6\u30ED\u30C3\u30AF\u306F\u30D5\u30A1\u30A4\u30EB\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : "\u3053\u306E\u56F3\u9762\u3068\u4E00\u7DD2\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u30AB\u30FC\u30C9\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u914D\u7F6E\u3002";
   }
   function showBlocks() {
-    const panel2 = $("block-panel");
-    panel2.hidden = false;
+    showPane("blocks");
     renderBlockLibrary();
     if (blockLibraryError) blockMessage(blockLibraryError);
   }
@@ -160,3 +159,33 @@
       event.target.value = "";
     }
   }
+  function openBlockRename(def, scope) {
+    blockEditTarget = { id: def.id, scope };
+    $("block-edit-name").value = def.name;
+    $("block-edit-reading").value = def.reading || "";
+    $("block-edit-error").textContent = "";
+    $("block-edit-dialog").showModal();
+    $("block-edit-name").focus();
+  }
+  $("block-search").oninput = renderBlockLibrary;
+  $("block-sort").onchange = renderBlockLibrary;
+  $("block-edit-close").onclick = () => {
+    $("block-edit-dialog").close();
+    blockEditTarget = null;
+  };
+  $("block-edit-form").onsubmit = (e) => {
+    e.preventDefault();
+    if (!blockEditTarget) return;
+    try {
+      const { id, scope } = blockEditTarget, defs = scope === "common" ? blockLibrary : drawing.blocks, updated = validateBlockDefinitions(defs.map((d) => d.id === id ? { ...d, name: $("block-edit-name").value.trim(), reading: $("block-edit-reading").value.trim() } : d));
+      if (scope === "common") {
+        if (blockLibraryError) throw Error(blockLibraryError);
+        blockLibrary = saveBlockLibrary(durableStorage, updated);
+      } else commit(drawing.entities, "\u30D6\u30ED\u30C3\u30AF\u306E\u540D\u524D\u30FB\u8AAD\u307F\u3092\u5909\u66F4\u3057\u307E\u3057\u305F", updated);
+      $("block-edit-dialog").close();
+      blockEditTarget = null;
+      renderBlockLibrary();
+    } catch (err) {
+      $("block-edit-error").textContent = err.message;
+    }
+  };
