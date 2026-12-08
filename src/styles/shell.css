@@ -182,3 +182,25 @@
 .app-shell .mfield{white-space:nowrap}
 .app-shell .mfield select{flex:0 0 auto;width:170px}
 .app-shell .mrow[hidden]{display:none!important}
+/* ---- top bar: document tabs sit on the bottom edge, like browser tabs ---- */
+.app-shell header.app-topbar{background:var(--bg)}
+.app-shell header.app-topbar #document-tabs{align-self:stretch;display:flex;align-items:flex-end;gap:2px;height:auto;padding:0;margin:0}
+.app-shell header.app-topbar .document-tab{align-self:flex-end;height:36px!important;padding:0 4px 0 6px;margin:0 0 -1px}
+.app-shell header.app-topbar .document-tab.active{background:var(--chrome)!important}
+.app-shell header.app-topbar .document-tab:not(.active):hover{background:var(--hover)!important}
+.app-shell header.app-topbar .document-tab button[role=tab]{height:28px;display:flex;align-items:center;gap:6px;padding:0 6px;border-radius:6px}
+.app-shell header.app-topbar .document-tab button:focus:not(:focus-visible){outline:none}
+.app-shell header.app-topbar .document-tab button:focus-visible{outline:none}
+.app-shell header.app-topbar .document-tab:has(button[role=tab]:focus-visible){box-shadow:inset 0 2px 0 var(--accent)!important}
+.app-shell header.app-topbar .document-tab .document-close{width:22px;height:22px;display:grid;place-items:center;padding:0;border-radius:5px;color:var(--muted)}
+.app-shell header.app-topbar #add-document{align-self:center;margin:0 0 0 4px!important}
+/* ---- context bar: layer / colour / line type controls on one centred line ---- */
+.app-shell #app-contextbar #creation-settings{align-self:stretch;height:auto!important;align-items:center!important;gap:14px}
+.app-shell #app-contextbar #creation-settings>*,.app-shell #app-contextbar #creation-settings #layer-preview,.app-shell #app-contextbar #creation-settings #appearance-editor,.app-shell #app-contextbar #creation-settings .appearance-row,.app-shell #app-contextbar #creation-settings .layer-preview-choice{align-self:center!important;align-items:center!important;height:28px!important}
+.app-shell #app-contextbar #creation-settings label{line-height:1!important;display:flex;align-items:center;white-space:nowrap}
+.app-shell #app-contextbar #creation-settings .layer-preview-choice{gap:0;position:relative!important}
+.app-shell #app-contextbar #creation-settings .layer-preview-choice #layer-swatch{position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:0;pointer-events:none}
+.app-shell #app-contextbar #creation-settings #layer-current{padding:0 6px 0 22px!important;min-width:96px}
+.app-shell #app-contextbar #creation-settings #appearance-editor{gap:14px}
+.app-shell #app-contextbar #creation-settings .appearance-row{gap:6px}
+.app-shell #app-contextbar #creation-settings #toggle-layers{align-self:center!important;display:grid;place-items:center}
