@@ -62,3 +62,16 @@ screenshots of every dialog for review.
   the BOOTH button stays hidden while `support` is empty. Also update `.github/FUNDING.yml` and the README.
 - `node tools/readme_shots.js` (after `node build.mjs`) refreshes the screenshots in `docs/images/`.
 - A release must ship Electron's `LICENSE` and `LICENSES.chromium.html` next to the executable.
+
+## Installer
+
+`.github/workflows/release.yml` builds the Windows installer on GitHub Actions (electron-builder, NSIS,
+per-user install into `%LOCALAPPDATA%\Programs\ATELIER CAD`). Settings are in the root `package.json`;
+extra installer steps (clean-up of the pre-0.66 hand-made install, the 互換起動 shortcut) are in
+`build-resources/installer.nsh`.
+
+1. Set the version in `electron/package.json` (and the About text in `src/markup/dialogs.html`, CHANGELOG).
+2. Commit, then `git tag v<version> && git push origin v<version>`.
+3. The workflow makes a draft release with `ATELIER-CAD-Setup-<version>.exe`; check it and publish it.
+
+Locally (on Windows): `npm install && npm run dist`.

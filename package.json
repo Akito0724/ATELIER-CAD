@@ -1,0 +1,41 @@
+{
+  "name": "atelier-cad-build",
+  "private": true,
+  "description": "Build tools for ATELIER CAD. The app itself is built into dist/app by build.mjs.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "node build.mjs --asar",
+    "test": "bash tests/run_all.sh",
+    "dist": "node build.mjs && node tools/installer_license.mjs && electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "io.github.akito0724.ateliercad",
+    "productName": "ATELIER CAD",
+    "copyright": "Copyright (C) 2026 Akito0724",
+    "directories": { "app": "dist/app", "output": "dist/installer", "buildResources": "build-resources" },
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "src/assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": ["ja_JP"],
+      "language": "1041",
+      "license": "build-resources/license.txt",
+      "shortcutName": "ATELIER CAD",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build-resources/installer.nsh",
+      "artifactName": "ATELIER-CAD-Setup-${version}.exe"
+    },
+    "fileAssociations": [{ "ext": "atelier", "name": "ATELIER.CAD.Drawing", "description": "ATELIER CAD 図面" }]
+  }
+}
