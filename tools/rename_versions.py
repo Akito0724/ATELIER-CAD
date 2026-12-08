@@ -50,7 +50,66 @@ if '--dry' in sys.argv or problems:
     if problems: sys.exit(1)
     sys.exit(0)
 pat=re.compile(r'(?<![\w$-])('+'|'.join(map(re.escape,sorted(mapping,key=len,reverse=True)))+r')(?![\w$-])')
+camel=lambda n:re.sub(r'-([a-z])',lambda m:m.group(1).upper(),n)
+def code_mask(src):
+    """True for characters of JS code (not inside strings, template text or comments)."""
+    mask=bytearray(len(src));i=0;stack=[]   # stack of '}' depths for template ${}
+    prev=''  # last significant code char, to tell a regex literal from division
+    while i<len(src):
+        c=src[i]
+        if c in '"\'':
+            j=i+1
+            while j<len(src) and src[j]!=c:
+                j+=2 if src[j]=='\\' else 1
+            i=j+1;prev='a';continue
+        if c=='`':
+            j=i+1
+            while j<len(src) and src[j]!='`':
+                if src[j]=='\\':j+=2;continue
+                if src.startswith('${',j):
+                    # scan the embedded expression as code until the matching }
+                    depth=0;k=j+2;start=k
+                    while k<len(src):
+                        if src[k]=='{':depth+=1
+                        elif src[k]=='}':
+                            if depth==0:break
+                            depth-=1
+                        elif src[k] in '"\'`':
+                            q=src[k];k+=1
+                            while k<len(src) and src[k]!=q:k+=2 if src[k]=='\\' else 1
+                        k+=1
+                    sub=code_mask(src[start:k])
+                    mask[start:k]=sub;j=k+1;continue
+                j+=1
+            i=j+1;prev='a';continue
+        if src.startswith('//',i):
+            j=src.find('\n',i);i=len(src) if j<0 else j;continue
+        if src.startswith('/*',i):
+            j=src.find('*/',i+2);i=len(src) if j<0 else j+2;continue
+        if c=='/' and prev in '(,=:[!&|?{};+-*%<>~^' :
+            j=i+1;cls=False
+            while j<len(src) and (src[j]!='/' or cls) and src[j]!='\n':
+                if src[j]=='\\':j+=2;continue
+                if src[j]=='[':cls=True
+                elif src[j]==']':cls=False
+                j+=1
+            i=j+1;prev='a';continue
+        mask[i]=1
+        if not c.isspace():prev=c
+        i+=1
+    return mask
+def rename_js(src):
+    mask=code_mask(src);out=[];pos=0
+    for m in pat.finditer(src):
+        new=mapping[m.group(1)]
+        if mask[m.start()] and '-' in new: new=camel(new)
+        out.append(src[pos:m.start()]);out.append(new);pos=m.end()
+    out.append(src[pos:]);return ''.join(out)
 for f,s in text.items():
-    n=pat.sub(lambda m:mapping[m.group(1)],s)
+    if f.endswith('.js'):
+        n=rename_js(s)
+        if '<script>' in s: raise SystemExit('script inside js?')
+    else:
+        n=pat.sub(lambda m:mapping[m.group(1)],s)
     if n!=s: open(f,'w').write(n)
 print('renamed',len(mapping),'names')
