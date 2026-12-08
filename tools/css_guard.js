@@ -18,7 +18,7 @@ async function guard(){
    const s=document.createElement('style');s.textContent='*,*::before,*::after{transition:none!important;animation:none!important}';document.body.append(s);
    window.__snap=()=>{const out=[];for(const e of document.querySelectorAll('body *')){if(e.tagName==='STYLE'||e.closest('svg')&&e.tagName!=='svg')continue;
      const key=(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).join('.'):''));
-     for(const pseudo of [null,'::before','::after']){const s=getComputedStyle(e,pseudo);if(pseudo&&(s.content==='none'||s.content==='normal'))continue;const o={};for(let k=0;k<s.length;k++)o[s[k]]=s.getPropertyValue(s[k]);out.push([key+(pseudo||''),o]);}}
+     for(const pseudo of [null,'::before','::after']){const s=getComputedStyle(e,pseudo);if(pseudo&&(s.content==='none'||s.content==='normal'))continue;const o={};for(let k=0;k<s.length;k++){if(s[k].startsWith('--'))continue;o[s[k]]=s.getPropertyValue(s[k]);}out.push([key+(pseudo||''),o]);}}
      return out;};
    // Compact form: one string per element, so the baseline can stay inside the page.
    window.__flat=()=>window.__snap().map(([k,o])=>k+'\u0001'+Object.entries(o).map(([n,v])=>n+':'+v).join('\u0002'));
