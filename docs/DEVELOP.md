@@ -74,4 +74,6 @@ extra installer steps (clean-up of the pre-0.66 hand-made install, the 互換起
 2. Commit, then `git tag v<version> && git push origin v<version>`.
 3. The workflow makes a draft release with `ATELIER-CAD-Setup-<version>.exe`; check it and publish it.
 
+Or without a tag: Actions -> Build installer -> Run workflow (release on) publishes `v<version>` with the installer.
+
 Locally (on Windows): `npm install && npm run dist`.

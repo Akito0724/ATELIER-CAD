@@ -1,7 +1,8 @@
 # Builds the Windows installer.
 # - A new version on main (electron/package.json changed) or a manual run (Actions -> Build installer -> Run workflow)
 #   gives the installer as a build artifact.
-# - Pushing a tag like v1.0.0 also creates a draft release with the installer attached.
+# - Run by hand with "release" on: publishes release v<version> (from electron/package.json) with the installer.
+# - Pushing a tag like v1.0.0 creates a draft release with the installer attached.
 name: Build installer
 on:
   push:
@@ -9,6 +10,11 @@ on:
     branches: [main]
     paths: ['electron/package.json', 'package.json', 'build.mjs', 'tools/installer_license.mjs', 'build-resources/**', '.github/workflows/release.yml']
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Releases に公開する（オフ＝インストーラーを作るだけ）'
+        type: boolean
+        default: true
 permissions:
   contents: write
 jobs:
@@ -32,6 +38,19 @@ jobs:
           name: installer
           path: dist/installer/*.exe
           if-no-files-found: error
+      - name: Publish release (manual run)
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./electron/package.json').version")
+          if gh release view "v$v" >/dev/null 2>&1; then
+            gh release upload "v$v" dist/installer/*.exe --clobber
+          else
+            gh release create "v$v" dist/installer/*.exe --target "$GITHUB_SHA" --title "ATELIER CAD $v" \
+              --notes "Windows 用インストーラーです。ATELIER-CAD-Setup-$v.exe をダウンロードして実行してください。署名のないインストーラーのため、「Windows によって PC が保護されました」と出たら「詳細情報」→「実行」を押してください。変更点は CHANGELOG.md をご覧ください。"
+          fi
       - name: Draft release
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
