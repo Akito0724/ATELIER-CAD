@@ -4,7 +4,7 @@ os.chdir(os.path.join(os.path.dirname(__file__),'..'))
 t=open('src/styles/tones.css').read()
 blocks=re.findall(r'(:root[^{]*)\{([^}]*)\}',t)
 P=dict(re.findall(r'--(tone-[0-9a-f]+):([^;]+)',blocks[0][1])); D=dict(re.findall(r'--(tone-[0-9a-f]+):([^;]+)',blocks[1][1]))
-leg=open('src/styles/legacy.css').read()
+leg=open('src/styles/base.css').read()
 m=re.search(r':root\[data-theme="paper"\]\{color-scheme:light;([^}]*)\}',leg)
 LP=dict(re.findall(r'--(tone-[0-9a-f]+):([^;]+)',m.group(1)))
 sh=open('src/styles/shell.css').read()
@@ -38,7 +38,7 @@ for sel,th in [(':root.shell60[data-theme=paper]','paper'),(':root.shell60[data-
     extra=''.join(f';--{name}:{pair[0 if th=="paper" else 1]}' for pair,name in NEW.items() if name in used)
     sh=sh[:j]+extra+sh[j:]
 assert '--tone-' not in leg and '--tone-' not in sh, re.findall(r'.{30}--tone-.{20}',leg+sh)[:5]
-open('src/styles/legacy.css','w').write(leg);open('src/styles/shell.css','w').write(sh)
+open('src/styles/base.css','w').write(leg);open('src/styles/shell.css','w').write(sh)
 os.remove('src/styles/tones.css')
 t=open('src/index.template.html').read();open('src/index.template.html','w').write(t.replace('@@include(styles/tones.css)\n',''))
 print('tokens used',sorted(used))

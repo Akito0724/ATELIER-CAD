@@ -1,5 +1,4 @@
-
-
+// ---------- Command line (L → Enter style commands) and its auto-hide behaviour ----------
   function commandDefinitions(){return [
     ['L','線分','line'],['PL','ポリライン','polyline'],['C','円','circle'],['A','円弧','arc'],['REC','長方形','rect'],['EL','楕円','ellipse'],['POL','ポリゴン','polygon'],['SPL','スプライン','spline'],['H','ハッチング','hatch'],['M','移動','move'],['CO','コピー','copy'],['CP','コピー','copy'],['O','オフセット','offset'],['TR','トリム','trim'],['EX','延長','extend'],['MI','ミラー','mirror'],['RO','回転','rotate'],['SC','拡大縮小','scale'],['S','ストレッチ','stretch'],['F','フィレット','fillet'],['CHA','面取り','chamfer'],['B','ブロック作成',null,'block-create'],['I','ブロック一覧・挿入',null,'block-library'],['X','ブロック解除',null,'block-explode'],['D','スマート寸法','dimension'],['DIM','スマート寸法','dimension'],['T','文字','text'],['LE','引出線注記','leader'],['BAL','バルーン',null,'balloon-open'],['BOM','部品表',null,'bom-open'],['ZE','全体表示',null,'fit'],['E','削除',null,'delete'],['V','選択','select']
   ];}

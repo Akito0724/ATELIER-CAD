@@ -12,7 +12,7 @@ def tokens(sel):
     return re.findall(r'[#.](-?[A-Za-z_][\w-]*)',sel)
 def alive(sel): return all(t in words for t in tokens(sel))
 removed=[];kept_rules=0
-for name in ['legacy','tones','shell']:
+for name in ['base','shell']:
     path=f'{SRC}/styles/{name}.css'; nodes=csslib.parse(open(path).read())
     def fn(n,ctx):
         global kept_rules

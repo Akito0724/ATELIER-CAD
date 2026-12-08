@@ -1,4 +1,4 @@
-// ---------- v0.60: standard bolts & screws ----------
+// ---------- Standard bolts & screws ----------
 // Values: hexagon bolt JIS B 1180 (s, k, b for l<=125); hexagon socket head cap screw JIS B 1176 (dk, k, s, b);
 // cross recessed pan head ISO 7045 / JIS B 1111 (dk, k); a domestic pan-head variant (MISUMI catalogue A/E);
 // cross recessed countersunk ISO 7046 / JIS B 1111 (dk, k). Coarse pitches. Drawn per JIS simplified representation.

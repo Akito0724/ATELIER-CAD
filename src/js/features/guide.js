@@ -1,3 +1,4 @@
+// ---------- First-run guide (はじめてガイド): line → dimension → print ----------
 (function installGuide(){
  const box=$('guide-card'),KEY='atelier-guide-v1';
  const STEPS=[

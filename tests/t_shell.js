@@ -28,6 +28,15 @@ const {openApp}=require('./helpers');const assert=require('assert');
  const before=await p.$eval('#snap-tangent',e=>e.checked);await p.click('.snap-chip:has-text("接線")');const after=await p.$eval('#snap-tangent',e=>e.checked);assert.notEqual(before,after);assert.equal(await p.getAttribute('.snap-chip:has-text("接線")','aria-pressed'),String(after));
  // snap details popover
  await p.click('.snap-gear');assert(await vis('#aid-settings'),'snap details open');
+ // favourites: right-click a tool-bar button -> お気に入りに追加 -> it appears in the お気に入り menu and works
+ await p.keyboard.press('Escape');await p.click('#app-toolbar [data-tool="arc"]',{button:'right'});await p.click('#favorite-context button');
+ await p.click('#fav-button');assert(await vis('#favorite-buttons button'),'favourite added');await p.click('#favorite-buttons button');
+ assert.equal(await p.getAttribute('#app-toolbar [data-tool="arc"]','aria-pressed'),'true','favourite runs its tool');
+ // inspector: block list and parts list open as tabs
+ await p.click('#block-library');assert(await vis('#block-panel'));await p.click('#bom-open');assert(await vis('#bom-panel'));assert(!(await vis('#block-panel')));
+ // context chip follows tools chosen from the keyboard too
+ await p.keyboard.press('Escape');await p.focus('#command-input');await p.keyboard.type('L');await p.keyboard.press('Enter');await p.waitForTimeout(100);
+ assert(/線分/.test(await p.textContent('.ctx-tool')),'chip shows 線分');await p.keyboard.press('Escape');
  // narrow window still fits
  await p.setViewportSize({width:1024,height:700});await p.waitForTimeout(200);
  const over2=await p.evaluate(()=>[...document.querySelectorAll('header > *, footer > *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1}).map(e=>e.id||e.className));assert.deepEqual(over2,[],'1024px: nothing overflows');

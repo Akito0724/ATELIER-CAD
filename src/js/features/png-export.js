@@ -1,4 +1,4 @@
-
+// ---------- PNG export and the help navigation ----------
 function pngData(scope,dpi,transparent){
  const all=drawing.entities;let es=all.filter(e=>layerFor(e,drawing.layers).visible&&e.type!=='construction'&&(scope!=='selected'||selected.has(e.id)));
  if(scope!=='paper'&&!es.length)throw Error(scope==='selected'?'出力する図形を選択してください':'出力する図形がありません');

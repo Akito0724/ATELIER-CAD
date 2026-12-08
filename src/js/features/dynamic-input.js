@@ -1,3 +1,4 @@
+// ---------- Dynamic input: type lengths/coordinates next to the cursor while drawing ----------
   // Dynamic input must register its capture listener before the command line, which claims letter keys.
   installDynamicInput();
   installCommands();

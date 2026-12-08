@@ -1,3 +1,4 @@
+// ---------- Polyline offset and two-point dimension snapping ----------
 function offsetPolyline(e,d,side){
   const tol=1e-8; let vs=e.vertices.map(p=>({...p}));
   if(vs.length>2&&distance(vs[0],vs.at(-1))<tol)vs.pop();

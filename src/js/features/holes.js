@@ -1,4 +1,4 @@
-// ---------- v0.59: hole & board presets ----------
+// ---------- Hole & board presets (穴・部品) ----------
 // Through holes: JIS B 1001 grades 1/2/3. Counterbores for hexagon socket head cap screws: d', D', H'' (head sits below
 // the surface). Tap drills: metric coarse thread recommended values (M8 6.8 = common drill size; tables list 6.75-6.8).
 var HOLE_TABLE={

@@ -1,3 +1,4 @@
+// ---------- UI size setting (desktop app zoom) ----------
 (function installUiScale(){
  const sel=$('ui-scale-select');
  if(!window.atelierDesktop?.setZoom){sel.disabled=true;sel.title='ブラウザ版では Ctrl＋＋ / Ctrl＋− で拡大・縮小してください';sel.closest('label').title=sel.title;return;}

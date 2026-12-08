@@ -1,4 +1,4 @@
-// ---------- v0.59: cutting layout (板取り) with saw kerf ----------
+// ---------- Cutting layout (板取り) with saw kerf ----------
 // Guillotine packing: every cut runs edge to edge of the remaining piece, so the layout can be cut with a circular saw.
 // Each free rectangle is bounded by board edges or by cut lines that already subtract the kerf, so a part may touch a
 // free-rect edge exactly; the kerf is only reserved between neighbouring parts.

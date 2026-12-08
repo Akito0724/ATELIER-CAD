@@ -1,3 +1,4 @@
+// ---------- Match properties (線属性コピー), grid toggle and the help dialog ----------
 var matchProps=null,gridToggle=true;
 try{gridToggle=localStorage.getItem('atelier-grid-visible')!=='false';}catch{}
 function installMatchGridHelp(){
