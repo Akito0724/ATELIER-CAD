@@ -1,0 +1,11 @@
+const {chromium,url}=require('./helpers');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext();
+ await ctx.addInitScript(()=>{window.__zoomCalls=[];try{localStorage.setItem('atelier-guide-v1','done')}catch{}window.atelierDesktop={setZoom:f=>window.__zoomCalls.push(f),diagnostic(){},onFile(){},save(){return {canceled:true}},open(){return {canceled:true}}};});
+ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto(await url());await p.waitForTimeout(800);
+ console.log('startup calls',await p.evaluate(()=>window.__zoomCalls),'enabled',!(await p.$eval('#ui-scale56',e=>e.disabled)));
+ await p.click('#settings60');await p.selectOption('#ui-scale56','1.3');
+ console.log('after change',await p.evaluate(()=>window.__zoomCalls), await p.textContent('#status'),'stored',await p.evaluate(()=>localStorage.getItem('atelier-ui-scale')));
+ await p.reload();await p.waitForTimeout(800);if(await p.$('#backup-dialog[open]'))await p.click('#backup-new');
+ console.log('after restart',await p.evaluate(()=>window.__zoomCalls),'select',await p.$eval('#ui-scale56',e=>e.value),'errors',errs);
+ await b.close();})();
