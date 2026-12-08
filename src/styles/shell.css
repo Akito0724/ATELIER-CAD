@@ -315,3 +315,6 @@
 #recovery-bar #recovery-restore{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 #recovery-bar #recovery-later{padding:5px 8px;background:transparent;border-color:transparent;color:var(--muted)}
 #recovery-bar #recovery-later:hover{background:var(--hover);color:var(--text)}
+#about-dialog .about-license{color:var(--muted);font-size:12px;line-height:1.6;max-width:340px}
+#about-dialog .about-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#about-dialog .about-links button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}

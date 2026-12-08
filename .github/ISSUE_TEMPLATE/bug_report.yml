@@ -1,0 +1,36 @@
+name: 不具合の報告
+description: うまく動かない・表示がおかしいなど
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きましたか
+      description: 期待した動きと、実際の動きを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現する手順
+      placeholder: |
+        1. 「線分」を押す
+        2. ...
+  - type: input
+    id: version
+    attributes:
+      label: バージョン
+      description: 歯車 →「ATELIER について」に表示されています。
+      placeholder: "0.65.2"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows のバージョン
+      placeholder: Windows 11
+  - type: textarea
+    id: files
+    attributes:
+      label: スクリーンショット・図面ファイル
+      description: 公開したくない内容が含まれる図面は添付しないでください。

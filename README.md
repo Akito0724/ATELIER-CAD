@@ -1,56 +1,73 @@
-# ATELIER CAD — source
+# ATELIER CAD
 
-The app is a single self-contained `index.html` (works offline, from `file://`) wrapped in Electron.
-It is built from the files in `src/`.
+**工作・DIY・自作キーボードのための、無料の 2D CAD（Windows）**
 
-## Build
+mm 単位で図面を描いて、実寸で印刷したり、レーザー加工用の SVG や、ほかの CAD で開ける DXF に書き出したりできます。
+インストールしてすぐ使えて、通信もアカウントも不要です。
 
-    node build.mjs           # -> dist/app/   (the Electron "resources/app" folder)
-    node build.mjs --asar    # also dist/app.asar
+![ATELIER CAD の画面](docs/images/main.png)
 
-`src/index.template.html` lists every source file with `@@include(path)`; the build inlines them in
-that order. All scripts share one scope (one IIFE), so functions defined in one file are visible in
-the others; the include order is the execution order.
+## できること
 
-## Layout of src/
+- **作図**　線・長方形・円・円弧・ポリライン・ハッチング。長さや座標はキーボードで数値入力
+- **スナップと補助線**　端点・中点・中心・交点・接線・延長線、水平/垂直/角度の補助線
+- **編集**　移動・複写・回転・ミラー・トリム・延長・オフセット・フィレット・ストレッチ
+- **寸法・注記**　長さ・直径・半径・角度の寸法、文字、引出線
+- **部品**　ねじ穴・基板の取付穴、ボルト・ねじ、ブロック（部品の登録と再利用）、レイヤー、部品表とバルーン
+- **自作キーボード**　JIS / ANSI / 格子配列のプリセット、分割キーボード、KLE（Keyboard Layout Editor）の読み込み、
+  キーの刻印・色の編集、KiCad 向けの書き出し（kbplacer 用 JSON・外形 DXF）
+- **出力**　実寸の印刷・PDF、SVG（レーザー加工・カッティング）、DXF、PNG
+- **板取り図・カットリスト**
+- **用紙・縮尺・表題欄**、ライト/ダークのテーマ
+- **自動復元**　保存せずに閉じても、次の起動時に取り戻せます
 
-| folder | contents |
-|---|---|
-| `head/` | scripts that must run before the first paint (error hook, theme, UI scale) |
-| `styles/base.css` | styles for drawing panels, dialogs and pop-overs |
-| `styles/shell.css` | the application frame: top bar, tool bar, context bar, inspector, status bar, menus, palette; colour tokens for both themes |
-| `markup/` | the HTML: `topbar.html` (top bar, tool bar, context bar), `main.html` (canvas + inspector), `statusbar.html`, `menus.html` (pop-over menus, palette), `dialogs.html` |
-| `js/modules/` | geometry, document model, file formats (DXF, native), output |
-| `js/app/` | the editor: state, tools, pointer/keyboard input, rendering, panels |
-| `js/features/` | self-contained features (holes, bolts, nest, SVG/PNG export, BOM, command line, guide, samples ...) |
-| `js/shell/` | behaviour of the frame: menus, inspector tabs, context chip, snap chips, command palette, theme |
+| ダークテーマ | 自作キーボード | ヘルプ |
+|---|---|---|
+| ![ダークテーマ](docs/images/dark.png) | ![キーボード配列](docs/images/keyboard.png) | ![ヘルプ](docs/images/help.png) |
 
-## Colours
+## ダウンロードとインストール
 
-Colours are CSS custom properties defined once per theme at the top of `styles/shell.css`
-(`--bg --chrome --panel --field --hover --border --border2 --text --muted --accent --accent-soft
---accent-text --accent-strong --danger --warning ...`). Canvas colours for the screen are mapped in
-`js/app/state.js` (`screenInk`); printed/exported output keeps its own colours.
+1. [Releases](https://github.com/Akito0724/ATELIER-CAD/releases) から最新のインストーラー（`.exe`）をダウンロードします。
+2. ダウンロードしたファイルを開きます。
+   「Windows によって PC が保護されました」と表示されたら、**「詳細情報」→「実行」** を押してください。
+   個人開発のためコード署名をしていないことによる表示です。
+3. スタートメニューの「ATELIER CAD」から起動します。
 
-## Saved data that must keep its names
+動作環境：Windows 10 / 11（64 ビット）
 
-Document fields `assembly42` and `part42`, and the localStorage keys `atelier-*` (including
-`atelier-ui-v041` and `atelier-cad-theme-pref60`) are read from users' existing files and settings.
-Do not rename them.
+はじめての方は、起動後に出る「はじめてガイド」か、右上の歯車 →「ヘルプ」をご覧ください。
 
-## Tests
+## 支援のお願い
 
-    bash tests/run_all.sh
+ATELIER CAD は無料で公開しています。気に入っていただけたら、BOOTH からのご支援（カンパ）をいただけると開発の励みになります。
 
-Builds, then runs every check (geometry regressions against `tests/baseline/orig.html`, DXF/SVG output,
-holes, bolts, nesting, the shell, themes, settings migration, first run, desktop main process).
-`tests/t_visual.js` compares screenshots with the 0.61 baseline; `tests/t_dialogs_shots.js <tag>` takes
-screenshots of every dialog for review.
+> BOOTH のページ：準備中
 
-## Tools
+## データとプライバシー
 
-- `tools/css_guard.js` — records the computed style of every element in 12 states and reports what a
-  stylesheet change would alter. Use it before any CSS clean-up.
-- `tools/css_reduce.js` + `tools/css_candidates.py` — remove rules or `!important`s only where the guard
-  shows no change.
-- `tools/asar_pack.py` — packs `dist/app` into `app.asar` (same layout as electron-builder).
+- 図面や設定は、お使いの PC の中にだけ保存されます。
+- インターネットへの通信は行いません（アップデートの確認や利用状況の送信もしていません）。
+  例外は「ATELIER について」のリンクを押したときに、ブラウザでそのページを開くことだけです。
+
+## 不具合の報告・要望
+
+[Issues](https://github.com/Akito0724/ATELIER-CAD/issues) からお知らせください。
+個人で開発しているため、すべてにお応えできるとは限りません。ご了承ください。
+
+## ライセンス
+
+ATELIER CAD はフリーソフトウェアです。
+[GNU General Public License v3](LICENSE)（またはそれ以降のバージョン）のもとで、使用・改変・再配布できます。
+改変したものを配布するときは、そのソースコードも同じライセンスで公開してください。
+ATELIER CAD で作った図面やデータは、あなたのものです。このライセンスの影響は受けません。
+
+本ソフトウェアは **無保証** です。描いた図面・書き出したデータの寸法は、加工・発注の前に必ずご自身で確認してください。
+
+「ATELIER CAD」の名前とアイコンは作者のものです。改変版を配布するときは、別の名前とアイコンを使ってください。
+
+Copyright (C) 2026 Akito0724
+
+## 開発者向け
+
+ビルド方法やソースの構成は [docs/DEVELOP.md](docs/DEVELOP.md) を、
+変更の提案は [CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。更新履歴は [CHANGELOG.md](CHANGELOG.md) にあります。

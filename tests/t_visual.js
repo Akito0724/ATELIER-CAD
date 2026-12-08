@@ -12,7 +12,7 @@ const STATES=[
  ['narrow',async p=>{await p.setViewportSize({width:1100,height:760});}],
 ];
 (async()=>{
- const sharp=require('/home/claude/.npm-global/lib/node_modules/sharp');
+ const sharp=require('sharp');
  const results=[];
  for(const theme of ['paper','dark'])for(const [name,act] of STATES){
   const shots={};

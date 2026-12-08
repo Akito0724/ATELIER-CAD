@@ -9,7 +9,7 @@ const fake={
  dialog:{showMessageBox:()=>Promise.resolve({response:2}),showErrorBox(){}},
  ipcMain:{on:(ch,f)=>{handlers[ch]=f;}},
  Menu:{setApplicationMenu:m=>calls.push(['menu',m===null?'null':'MENU']),buildFromTemplate:t=>t},
- shell:{openPath:p=>calls.push(['openPath',p])},
+ shell:{openPath:p=>calls.push(['openPath',p]),openExternal:u=>calls.push(['openExternal',u])},
 };
 const orig=Module._load;Module._load=function(r,...a){return r==='electron'?fake:orig.call(this,r,...a);};
 process.argv=['electron','.'];
@@ -19,7 +19,9 @@ handlers['atelier:diagnostics-action'](bad,'open-logs');handlers['atelier:diagno
 const before=calls.length;
 handlers['atelier:diagnostics-action'](ok,'unknown');
 handlers['atelier:diagnostics-action'](ok,'open-logs');handlers['atelier:diagnostics-action'](ok,'restart-compatible');
+handlers['atelier:open-link'](bad,'source');handlers['atelier:open-link'](ok,'nope');handlers['atelier:open-link'](ok,'support');handlers['atelier:open-link'](ok,'source');
+const ext=calls.filter(c=>c[0]==='openExternal');
 console.log(JSON.stringify(calls));
 const menus=calls.filter(c=>c[0]==='menu').map(c=>c[1]);
-const pass=menus.every(m=>m==='null')&&before===menus.length&&calls.some(c=>c[0]==='openPath'&&c[1].endsWith('diagnostics'))&&calls.some(c=>c[0]==='relaunch'&&c[1].includes('--compatible'));
+const pass=menus.every(m=>m==='null')&&before===menus.length&&calls.some(c=>c[0]==='openPath'&&c[1].endsWith('diagnostics'))&&calls.some(c=>c[0]==='relaunch'&&c[1].includes('--compatible'))&&ext.length===1&&ext[0][1]==='https://github.com/Akito0724/ATELIER-CAD';
 console.log(pass?'PASS main (no menu bar, support IPC works, foreign senders ignored)':'FAIL main');process.exit(pass?0:1);

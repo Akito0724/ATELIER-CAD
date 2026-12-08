@@ -119,6 +119,15 @@
     };
   }
   $("about-close").onclick = () => $("about-dialog").close();
+  // Keep in sync with LINKS in electron/main.cjs.
+  var PROJECT_LINKS = { source: "https://github.com/Akito0724/ATELIER-CAD", support: "" };
+  const openProjectLink = (id) => {
+    if (window.atelierDesktop?.openLink) window.atelierDesktop.openLink(id);
+    else window.open(PROJECT_LINKS[id], "_blank", "noopener");
+  };
+  $("about-support").hidden = !PROJECT_LINKS.support;
+  $("about-source").onclick = () => openProjectLink("source");
+  $("about-support").onclick = () => openProjectLink("support");
   $("new").onclick = () => {
     addDocument();
     status("\u65B0\u3057\u3044\u56F3\u9762\u30BF\u30D6\u3092\u8FFD\u52A0\u3057\u307E\u3057\u305F");

@@ -1,0 +1,11 @@
+name: 要望
+description: あると便利な機能・改善のアイデア
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: やりたいこと
+      description: どんな図面・作業で困っているか、どうなると嬉しいかを書いてください。
+    validations:
+      required: true
