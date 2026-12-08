@@ -5,8 +5,9 @@
 // result is one self-contained index.html (no network, works from file://).
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync,rmSync} from 'node:fs';
 import {dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
-const root=dirname(new URL(import.meta.url).pathname), src=join(root,'src'), dist=join(root,'dist'), app=join(dist,'app');
+const root=dirname(fileURLToPath(import.meta.url)), src=join(root,'src'), dist=join(root,'dist'), app=join(dist,'app');
 const include=(text,seen=[])=>text.replace(/@@include\(([^)]+)\)/g,(_,p)=>{
   if(seen.includes(p))throw Error('include cycle: '+[...seen,p].join(' > '));
   return include(readFileSync(join(src,p),'utf8'),[...seen,p]);});
