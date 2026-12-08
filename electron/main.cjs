@@ -70,7 +70,7 @@ ipcMain.on('atelier:storage',(e,r)=>{
 ipcMain.on('atelier:diagnostics-action',(e,action)=>{if(!allowed(e))return;if(action==='open-logs'){try{fs.mkdirSync(logDir,{recursive:true});}catch{}require('electron').shell.openPath(logDir);}else if(action==='restart-compatible'){log('restart-compatible-requested');restartCompatible();}});
 ipcMain.on('atelier:ready',e=>{if(allowed(e)){ready=true;deliver();}});
 // Links the About dialog may open. Keep in sync with PROJECT_LINKS in src/js/app/wiring.js.
-const LINKS={source:'https://github.com/Akito0724/ATELIER-CAD',support:''};
+const LINKS={source:'https://github.com/Akito0724/ATELIER-CAD',support:'https://moegilab.booth.pm/items/9330076'};
 ipcMain.on('atelier:open-link',(e,id)=>{if(!allowed(e)||typeof id!=='string'||!Object.hasOwn(LINKS,id)||!/^https:\/\//.test(LINKS[id]))return;require('electron').shell.openExternal(LINKS[id]);});
 ipcMain.on('atelier:open',e=>{if(!allowed(e)){e.returnValue={error:'アクセスできません。'};return;}try{const selected=dialog.showOpenDialogSync(win,{title:'ATELIER図面を開く',properties:['openFile'],filters:[{name:'ATELIER図面',extensions:['atelier','json']}]});e.returnValue=selected?load(selected[0]):{canceled:true};}catch(err){e.returnValue={error:err.message};}});
 ipcMain.on('atelier:save',(e,r)=>{

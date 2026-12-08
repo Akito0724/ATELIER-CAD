@@ -120,7 +120,7 @@
   }
   $("about-close").onclick = () => $("about-dialog").close();
   // Keep in sync with LINKS in electron/main.cjs.
-  var PROJECT_LINKS = { source: "https://github.com/Akito0724/ATELIER-CAD", support: "" };
+  var PROJECT_LINKS = { source: "https://github.com/Akito0724/ATELIER-CAD", support: "https://moegilab.booth.pm/items/9330076" };
   const openProjectLink = (id) => {
     if (window.atelierDesktop?.openLink) window.atelierDesktop.openLink(id);
     else window.open(PROJECT_LINKS[id], "_blank", "noopener");

@@ -1,3 +1,2 @@
-# BOOTH のページができたら、下の行の先頭の # を外して URL を入れてください。
-# GitHub のページに「Sponsor」ボタンが表示されます。
-# custom: ["https://xxxx.booth.pm/items/0000000"]
+# GitHub のページに「Sponsor」ボタンを表示します（BOOTH の支援ページ）。
+custom: ["https://moegilab.booth.pm/items/9330076"]

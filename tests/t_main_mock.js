@@ -23,5 +23,5 @@ handlers['atelier:open-link'](bad,'source');handlers['atelier:open-link'](ok,'no
 const ext=calls.filter(c=>c[0]==='openExternal');
 console.log(JSON.stringify(calls));
 const menus=calls.filter(c=>c[0]==='menu').map(c=>c[1]);
-const pass=menus.every(m=>m==='null')&&before===menus.length&&calls.some(c=>c[0]==='openPath'&&c[1].endsWith('diagnostics'))&&calls.some(c=>c[0]==='relaunch'&&c[1].includes('--compatible'))&&ext.length===1&&ext[0][1]==='https://github.com/Akito0724/ATELIER-CAD';
+const pass=menus.every(m=>m==='null')&&before===menus.length&&calls.some(c=>c[0]==='openPath'&&c[1].endsWith('diagnostics'))&&calls.some(c=>c[0]==='relaunch'&&c[1].includes('--compatible'))&&ext.length===2&&ext[0][1]==='https://moegilab.booth.pm/items/9330076'&&ext[1][1]==='https://github.com/Akito0724/ATELIER-CAD';
 console.log(pass?'PASS main (no menu bar, support IPC works, foreign senders ignored)':'FAIL main');process.exit(pass?0:1);
