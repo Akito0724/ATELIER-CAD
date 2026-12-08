@@ -204,3 +204,10 @@
 .app-shell #app-contextbar #creation-settings #appearance-editor{gap:14px}
 .app-shell #app-contextbar #creation-settings .appearance-row{gap:6px}
 .app-shell #app-contextbar #creation-settings #toggle-layers{align-self:center!important;display:grid;place-items:center}
+/* ---- tool bar density: 補助線 group added in 0.62.2, keep labels on a 1670px-wide window (1920 at 115%) ---- */
+.app-shell .tb-group{padding:4px 5px 0}
+.app-shell .tb-btn{min-width:42px;padding:0 3px}
+.app-shell .tb-side{min-width:56px;padding:0 6px}
+@media(max-width:1660px){.app-shell #app-toolbar .tb-label{display:none}.app-shell #app-toolbar{height:54px}.app-shell .tb-btn{min-width:34px;height:34px;padding:0 3px}.app-shell .tb-group{padding-top:3px}.app-shell .tb-side{height:36px;min-width:48px;font-size:10px}.app-shell .tb-side svg{width:16px;height:16px}}
+@media(max-width:1300px){.app-shell .tb-btn{min-width:30px;padding:0 2px}.app-shell .tb-group{padding:3px 3px 0}.app-shell .tb-side span{display:none}.app-shell .tb-side{min-width:34px}}
+@media(max-width:1100px){.app-shell .tb-btn{min-width:28px;padding:0 1px}.app-shell .tb-group{padding:3px 2px 0}.app-shell .tb-name{font-size:10px}}
