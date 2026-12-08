@@ -583,27 +583,27 @@ header .files #save{color:var(--accent)}
 :root[data-theme="paper"] button{border-radius:8.64px}
 :root[data-theme="paper"] :is(input,select,textarea){border-radius:6.48px}
 :root[data-theme="paper"] header{height:33.12px;padding:0 10.08px;gap:8.64px}
-:root[data-theme="paper"] .files{gap:5.04px}
-:root[data-theme="paper"] .files button{padding:3.6px 8.64px;min-width:0;font-size:9.36px}
-:root[data-theme="paper"] .primary{color:#fff}
-:root[data-theme="paper"] .document-tab{border-radius:9.36px 9.36px 4.32px 4.32px}
-:root[data-theme="paper"] .document-tab.active{box-shadow:inset 0 -1.8px 0 var(--accent)}
+
+
+
+
+
 :root[data-theme="paper"] .document-tab .document-close{border-radius:50%;margin:2.88px;width:17.28px;height:17.28px;justify-content:center;padding:0}
-:root[data-theme="paper"] #add-document{border-radius:50%;background:var(--accent-soft);color:var(--accent-text)}
+
 :root[data-theme="paper"] :is(.aid-popover,.repeat-panel,.block-panel,.layer-panel,.leader-popup,.dimension-size,.sketch-options,#paper-dialog,#scale-popup,#dxf-dialog,#close-document-dialog,#empty){border-radius:12.96px;box-shadow:0 5.76px 20.16px #513a2918}
 :root[data-theme="paper"] .viewtools{gap:5.76px}
 :root[data-theme="paper"] .viewtools button{border-radius:719.28px}
-:root[data-theme="paper"] :is(#zoom-in,#zoom-out){width:23.04px;height:23.04px;padding:0}
+
 :root[data-theme="paper"] .panel-title button{border-radius:50%;min-width:20.16px}
 :root[data-theme="paper"] .settings input,:root[data-theme="paper"] input[type=checkbox]{accent-color:var(--accent)}
 :root[data-theme="paper"] button:disabled{opacity:.45}
 @media(max-width:504px){
-  :root[data-theme="paper"] header{height:auto;min-height:33.12px;padding:4.32px 7.2px;flex-wrap:wrap}
-  :root[data-theme="paper"] .files{flex-wrap:wrap;gap:3.6px}
-  :root[data-theme="paper"] .files button{padding:3.6px 5.76px;font-size:9px}
+  
+  
+  
 }
 :root[data-theme="paper"]{--accent:var(--accent)}
-:root[data-theme="paper"] .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
 :root[data-theme="paper"] .primary:hover{background:var(--accent-text);border-color:var(--accent-text)}
 /* v0.37: compact controls at browser 100%, model/print scale is unchanged. */
 #creation-settings .creation-settings-head{order:3;min-height:14.4px;margin-top:auto;justify-content:center;gap:6.3px}
