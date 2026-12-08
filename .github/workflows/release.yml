@@ -7,7 +7,7 @@ on:
   push:
     tags: ['v*']
     branches: [main]
-    paths: ['electron/package.json', 'package.json', 'build-resources/**', '.github/workflows/release.yml']
+    paths: ['electron/package.json', 'package.json', 'build.mjs', 'tools/installer_license.mjs', 'build-resources/**', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
