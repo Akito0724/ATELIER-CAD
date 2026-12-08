@@ -57,10 +57,13 @@ screenshots of every dialog for review.
 
 ## Links and release notes
 
-- The About dialog links (source code, BOOTH) are listed twice: `PROJECT_LINKS` in `src/js/app/wiring.js`
-  and `LINKS` in `electron/main.cjs` (the main process only opens URLs from its own list). Keep them in sync;
-  the BOOTH button stays hidden while `support` is empty. Also update `.github/FUNDING.yml` and the README.
-- `node tools/readme_shots.js` (after `node build.mjs`) refreshes the screenshots in `docs/images/`.
+- The BOOTH URL goes in five places: `PROJECT_LINKS` in `src/js/app/wiring.js` and `LINKS` in
+  `electron/main.cjs` (the main process only opens URLs from its own list), `SUPPORT_URL` in `docs/index.html`,
+  `.github/FUNDING.yml` and the README. The support buttons stay hidden while it is empty.
+- The web site is `docs/index.html` (GitHub Pages: Settings -> Pages -> Deploy from a branch -> main, /docs).
+  Its download buttons ask the GitHub API for the latest release, so they need no change per version.
+- `node tools/readme_shots.js` (after `node build.mjs`) refreshes the README screenshots in `docs/images/`;
+  `--site` makes the 2x .webp ones the web site uses.
 - A release must ship Electron's `LICENSE` and `LICENSES.chromium.html` next to the executable.
 
 ## Installer

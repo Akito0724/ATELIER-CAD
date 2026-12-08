@@ -5,6 +5,8 @@
 mm 単位で図面を描いて、実寸で印刷したり、レーザー加工用の SVG や、ほかの CAD で開ける DXF に書き出したりできます。
 インストールしてすぐ使えて、通信もアカウントも不要です。
 
+**公式ページ：https://akito0724.github.io/ATELIER-CAD/**
+
 ![ATELIER CAD の画面](docs/images/main.png)
 
 ## できること

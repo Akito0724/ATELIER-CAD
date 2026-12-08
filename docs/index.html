@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATELIER CAD — 工作・DIY・自作キーボードのための無料 2D CAD</title>
+<meta name="description" content="mm 単位で図面を描いて、実寸で印刷・レーザー加工用 SVG・DXF に書き出せる Windows 用の無料 2D CAD。ねじ穴・ボルト・板取り・自作キーボードの配列と KiCad 書き出しにも対応。">
+<meta property="og:title" content="ATELIER CAD — 工作・DIY・自作キーボードのための無料 2D CAD">
+<meta property="og:description" content="mm 単位で図面を描いて、実寸で印刷・SVG・DXF に。Windows 用・無料・登録不要。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://akito0724.github.io/ATELIER-CAD/images/main.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F3EF; --paper:#FBFAF7; --panel:#FFFFFF; --field:#F1EFEA; --border:#E2DED6; --border2:#CFC9BF;
+  --text:#1E2024; --muted:#5F636B; --accent:#C2410C; --accent-strong:#A7360A; --accent-soft:#FBE7DC; --accent-text:#9A3412;
+  --ink:#2A2D33; --dim:#1D4ED8; --grid:#E7E3DA;
+  --shadow:0 1px 2px #513a2914,0 10px 30px -12px #513a2933;
+  --radius:14px; --gutter:clamp(16px,4vw,40px);
+  --sans:"Noto Sans JP",system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0E1217;--paper:#141A21;--panel:#1A212A;--field:#222B36;--border:#2A3441;--border2:#3A4656;
+    --text:#E6EDF3;--muted:#9AA4B2;--accent:#F0703A;--accent-strong:#FF8552;--accent-soft:#3A2418;--accent-text:#FFB089;
+    --ink:#C9D3DE;--dim:#7FB2FF;--grid:#1C242E;--shadow:0 1px 2px #0006,0 14px 34px -14px #000a}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.8 var(--sans);letter-spacing:.01em;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+a{color:var(--accent-text)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--gutter)}
+.mono{font-family:var(--mono);letter-spacing:0}
+
+/* header */
+header.site{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+header.site .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:900;letter-spacing:.08em;font-size:15px}
+.brand img{width:28px;height:28px;border-radius:7px}
+header nav{display:flex;gap:4px;margin-left:auto}
+header nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}
+header nav a:hover{color:var(--text);background:var(--field)}
+header .dl-mini{margin-left:6px}
+@media (max-width:760px){header nav a.opt{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--sans);text-decoration:none;border-radius:11px;padding:15px 22px;border:1px solid transparent;transition:transform .12s,background .12s,box-shadow .12s;cursor:pointer}
+.btn svg{flex:none}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.btn-primary:hover{background:var(--accent-strong);transform:translateY(-1px)}
+.btn-ghost{background:var(--panel);color:var(--text);border-color:var(--border2)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-text)}
+.btn-sm{font-size:13px;padding:8px 13px;border-radius:9px}
+.btn small{display:block;font:500 12px/1.3 var(--mono);opacity:.85;margin-top:4px}
+.btn .lbl{display:flex;flex-direction:column;align-items:flex-start}
+
+/* hero */
+.hero{position:relative;padding:72px 0 40px;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--paper);border-bottom:1px solid var(--border)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 30% 30%,var(--paper) 35%,transparent 80%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);color:var(--accent-text);background:var(--accent-soft);padding:7px 11px;border-radius:999px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+h1{font-size:clamp(30px,5.4vw,58px);line-height:1.22;font-weight:900;letter-spacing:.01em;margin:20px 0 16px}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:clamp(15px,1.8vw,18px);color:var(--muted);max-width:640px;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;color:var(--muted);font-size:13px}
+.meta span::before{content:"✓";color:var(--accent);font-weight:700;margin-right:6px}
+.shot{margin-top:48px;position:relative}
+.shot img{border-radius:12px;border:1px solid var(--border2);box-shadow:0 2px 4px #513a2914,0 30px 60px -24px #513a2955;background:var(--panel)}
+/* the dimension line above the screenshot: the site's CAD signature */
+.dimline{position:relative;height:30px;margin:0 2px 10px;color:var(--dim)}
+.dimline::before{content:"";position:absolute;left:0;right:0;top:18px;border-top:1px solid currentColor}
+.dimline::after{content:"";position:absolute;left:0;right:0;top:8px;bottom:0;border-left:1px solid currentColor;border-right:1px solid currentColor}
+.dimline b{position:absolute;left:50%;top:0;transform:translateX(-50%);font:500 12px/1 var(--mono);background:var(--paper);padding:2px 8px;color:currentColor}
+.dimline .ar{position:absolute;top:14px;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.dimline .ar.l{left:1px;border-right:9px solid currentColor}
+.dimline .ar.r{right:1px;border-left:9px solid currentColor}
+
+/* sections */
+section{padding:88px 0}
+.sec-head{max-width:860px;margin-bottom:40px}
+.sec-head .no{font:500 12px/1 var(--mono);color:var(--accent-text);letter-spacing:.06em}
+h2{font-size:clamp(24px,3.4vw,36px);line-height:1.35;font-weight:900;margin:10px 0 12px}
+.sec-head p{color:var(--muted);margin:0}
+
+/* features */
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.feat{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px 22px 20px;box-shadow:var(--shadow)}
+.feat .ic{width:42px;height:42px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:14px}
+.feat h3{font-size:17px;margin:0 0 6px;font-weight:700}
+.feat p{font-size:14px;color:var(--muted);margin:0;line-height:1.75}
+
+/* showcase */
+.show{display:grid;gap:56px}
+.show-row{display:grid;grid-template-columns:1fr 1.35fr;gap:40px;align-items:center}
+.show-row:nth-child(even){grid-template-columns:1.35fr 1fr}
+.show-row:nth-child(even) .txt{order:2}
+.show-row img{border-radius:12px;border:1px solid var(--border2);box-shadow:var(--shadow)}
+.show-row h3{font-size:22px;font-weight:900;margin:8px 0 10px;line-height:1.45}
+.show-row .tag{font:500 12px/1 var(--mono);color:var(--accent-text)}
+.show-row p{color:var(--muted);margin:0 0 12px}
+.show-row ul{margin:0;padding-left:1.1em;color:var(--muted);font-size:15px}
+@media (max-width:860px){.show-row,.show-row:nth-child(even){grid-template-columns:1fr;gap:18px}.show-row:nth-child(even) .txt{order:0}}
+
+/* download */
+.band{background:var(--paper);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s;margin-bottom:28px}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+.step{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;position:relative}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);font:500 13px/1 var(--mono);color:var(--accent)}
+.step h3{font-size:16px;margin:8px 0 6px}
+.step p{margin:0;font-size:14px;color:var(--muted)}
+.note{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:16px 18px;font-size:14px;color:var(--muted);margin-top:22px}
+.note b{color:var(--text)}
+kbd{font:500 12px/1 var(--mono);border:1px solid var(--border2);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--field);color:var(--text)}
+
+/* support */
+.support{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:clamp(24px,4vw,44px);box-shadow:var(--shadow)}
+@media (max-width:860px){.support{grid-template-columns:1fr}}
+.support p{color:var(--muted);margin:0 0 10px}
+.support .side{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.support .soon{font-size:13px;color:var(--muted)}
+
+/* faq */
+.faq{max-width:820px}
+details{border-bottom:1px solid var(--border);padding:4px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 2px;font-weight:700;font-size:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 22px/1 var(--mono);color:var(--accent);transition:transform .15s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 2px 18px;color:var(--muted);font-size:15px}
+
+footer{padding:40px 0 56px;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--muted)}
+footer p{margin:0}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.png" alt="">ATELIER CAD</a>
+    <nav>
+      <a class="opt" href="#features">機能</a>
+      <a class="opt" href="#download">インストール</a>
+      <a class="opt" href="#faq">よくある質問</a>
+      <a class="opt" href="https://github.com/Akito0724/ATELIER-CAD">GitHub</a>
+      <a class="btn btn-primary btn-sm dl-mini js-download" href="https://github.com/Akito0724/ATELIER-CAD/releases/latest">ダウンロード</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><i></i>Windows 用・無料・オープンソース</span>
+      <h1>工作・DIY・自作キーボードのための、<br><em>実寸で描ける</em>2D CAD。</h1>
+      <p class="lead">mm 単位で図面を描いて、そのまま実寸で印刷。レーザー加工用の SVG や、ほかの CAD で開ける DXF にも書き出せます。ねじ穴・ボルト・板取り・キー配列まで、ものづくりでよく使う形をすぐ置けます。</p>
+      <div class="cta">
+        <a class="btn btn-primary js-download" href="https://github.com/Akito0724/ATELIER-CAD/releases/latest">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+          <span class="lbl">Windows 版をダウンロード<small class="js-version">最新版 · 無料</small></span>
+        </a>
+        <a class="btn btn-ghost js-support" href="#support">開発を支援する</a>
+      </div>
+      <div class="meta"><span>Windows 10 / 11（64 ビット）</span><span>アカウント登録なし</span><span>インターネット通信なし</span><span>広告なし</span></div>
+      <div class="shot">
+        <div class="dimline" aria-hidden="true"><span class="ar l"></span><b>1440.00</b><span class="ar r"></span></div>
+        <img src="images/main@2x.webp" width="1440" height="860" alt="ATELIER CAD の画面。穴あけテンプレートの図面に寸法と表題欄が入っている">
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="no mono">01 — FEATURES</span>
+        <h2>描く・測る・作るに必要なものを、ひとつに。</h2>
+        <p>はじめてでも迷わないように、よく使う機能を上のツールバーに並べています。わからないときは <kbd>Ctrl</kbd>+<kbd>K</kbd> で機能名を検索できます（ひらがなでも見つかります）。</p>
+      </div>
+      <div class="features">
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20 20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg></div><h3>数値で正確に作図</h3><p>線・長方形・円・円弧・ポリライン。長さや座標はキーボードで入力。端点・中点・交点などに吸着するスナップ付き。</p></div>
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8v8M21 8v8M3 12h18M7 9l-4 3 4 3M17 9l4 3-4 3"/></svg></div><h3>寸法・文字・表題欄</h3><p>長さ・直径・半径・角度の寸法、注記、引出線。用紙サイズと縮尺、表題欄も設定できます。</p></div>
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><h3>ねじ穴・ボルト</h3><p>通し穴・タップ下穴・ざぐり穴を JIS の径で。六角ボルトや小ねじも呼びと長さを選んで置くだけ。Raspberry Pi などの取付穴も。</p></div>
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9 10h1M12 10h1M15 10h1M18 10h0M7 14h10"/></svg></div><h3>自作キーボード</h3><p>JIS・ANSI・格子配列のプリセットや KLE の読み込み。キーの刻印や色を図面上で編集し、KiCad 向けに書き出せます。</p></div>
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 11h10v10M13 3v8M13 15h8"/></svg></div><h3>板取り・カットリスト</h3><p>部品を板にむだなく並べて、端から端まで通して切れる配置に。鋸刃の厚さも考えた板取り図を作ります。</p></div>
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></div><h3>実寸で印刷・書き出し</h3><p>縮尺 1:1 の印刷・PDF、レーザー加工やカッティング用の SVG、ほかの CAD 用の DXF、画像の PNG に。</p></div>
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M11 7h4a2 2 0 0 1 2 2v4"/></svg></div><h3>ブロック・部品表</h3><p>よく使う部品をブロックに登録して使い回し。図面の部品を数えて部品表とバルーンを作ります。</p></div>
+        <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></div><h3>自動復元</h3><p>保存せずに閉じてしまっても大丈夫。次の起動時に、前回の作業を取り戻せます。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:88px">
+    <div class="wrap show">
+      <div class="show-row">
+        <div class="txt">
+          <span class="tag">KEYBOARD</span>
+          <h3>キー配列から KiCad まで、<br>CAD の中で完結。</h3>
+          <p>プリセットや KLE の配列を置いて、刻印・幅・色を図面の上で直接編集。キーキャップ表示で見た目も確認できます。</p>
+          <ul><li>MX / Choc のスイッチ穴とスタビライザー</li><li>分割キーボードの回転配置</li><li>kbplacer 用 JSON と、ケース外形の DXF</li></ul>
+        </div>
+        <img src="images/keyboard@2x.webp" width="1440" height="860" alt="60% の JIS 配列をキーキャップ表示にした画面" loading="lazy">
+      </div>
+      <div class="show-row">
+        <div class="txt">
+          <span class="tag">THEME</span>
+          <h3>明るい画面も、<br>目にやさしい暗い画面も。</h3>
+          <p>ライトとダークのテーマ、OS の設定に合わせる切り替えに対応。印刷や書き出しの色はテーマに関係なく、紙向けのまま出力されます。</p>
+        </div>
+        <img src="images/dark@2x.webp" width="1440" height="860" alt="ダークテーマの画面" loading="lazy">
+      </div>
+      <div class="show-row">
+        <div class="txt">
+          <span class="tag">HELP</span>
+          <h3>はじめてでも、<br>5 分で 1 枚描けるように。</h3>
+          <p>起動するとはじめてガイドが出て、線を引く → 寸法を入れる → 印刷するまでを案内します。くわしい使い方はアプリ内のヘルプに。</p>
+        </div>
+        <img src="images/help@2x.webp" width="1440" height="860" alt="アプリ内ヘルプの画面" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="no mono">02 — INSTALL</span>
+        <h2>インストールは 3 ステップ。</h2>
+        <p>動作環境：Windows 10 / 11（64 ビット）。新しい版は、同じ手順で上から入れ直すだけで更新できます。図面や設定はそのまま残ります。</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>ダウンロード</h3><p>下のボタンから <span class="mono">ATELIER-CAD-Setup.exe</span> をダウンロードします。</p></div>
+        <div class="step"><h3>インストーラーを実行</h3><p>ファイルを開き、画面の案内に沿って進めます。インストール先は変更できます。</p></div>
+        <div class="step"><h3>起動</h3><p>デスクトップかスタートメニューの「ATELIER CAD」から起動します。</p></div>
+      </div>
+      <a class="btn btn-primary js-download" href="https://github.com/Akito0724/ATELIER-CAD/releases/latest">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+        <span class="lbl">Windows 版をダウンロード<small class="js-version">最新版 · 無料</small></span>
+      </a>
+      <div class="note"><div><b>「Windows によって PC が保護されました」と出たら</b><br>個人開発のため、インストーラーにコード署名をしていないことによる表示です。<b>「詳細情報」→「実行」</b>を押すとインストールを続けられます。</div></div>
+    </div>
+  </section>
+
+  <section id="support" class="band">
+    <div class="wrap">
+      <div class="support">
+        <div>
+          <span class="no mono" style="font:500 12px/1 var(--mono);color:var(--accent-text)">03 — SUPPORT</span>
+          <h2>開発を支援する</h2>
+          <p>ATELIER CAD は個人で開発し、無料で公開しています。気に入っていただけたら、BOOTH からのご支援（カンパ）をいただけると、次の機能を作る励みになります。</p>
+          <p>不具合の報告や「こんな機能がほしい」という声も、立派な支援です。</p>
+        </div>
+        <div class="side">
+          <a class="btn btn-primary js-support-booth" href="#" hidden>BOOTH で支援する</a>
+          <span class="soon js-support-soon">BOOTH のページは準備中です。</span>
+          <a class="btn btn-ghost" href="https://github.com/Akito0724/ATELIER-CAD/issues">不具合の報告・要望（GitHub）</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="no mono">04 — FAQ</span>
+        <h2>よくある質問</h2>
+      </div>
+      <div class="faq">
+        <details><summary>本当に無料ですか？</summary><p>はい。機能の制限や期限はありません。GNU GPL v3 で公開しているオープンソースのソフトです。</p></details>
+        <details><summary>仕事や販売する作品の図面に使ってもいいですか？</summary><p>使えます。ATELIER CAD で作った図面や書き出したデータは、あなたのものです。ライセンスの影響も受けません。</p></details>
+        <details><summary>Mac や Linux で使えますか？</summary><p>インストーラーは Windows 用だけです。アプリ本体は 1 つの HTML ファイルでできているので、ソースからビルドした <span class="mono">index.html</span> をブラウザで開いて使うこともできます（一部の機能は Windows 版のみ）。</p></details>
+        <details><summary>図面や設定はどこに保存されますか？</summary><p>図面は「保存」で選んだ場所に <span class="mono">.atelier</span> ファイルとして保存されます。設定と自動復元の控えはお使いの PC の中だけに保存され、インターネットには送信しません。</p></details>
+        <details><summary>ほかの CAD とやり取りできますか？</summary><p>DXF の読み込みと書き出しに対応しています。レーザー加工機やカッティングマシン向けには SVG で書き出せます。</p></details>
+        <details><summary>新しい版にするには？</summary><p>新しいインストーラーをダウンロードして、そのまま実行してください。上書きで更新され、図面や設定は引き継がれます。</p></details>
+        <details><summary>アンインストールするには？</summary><p>Windows の「設定」→「アプリ」→「インストールされているアプリ」から ATELIER CAD を選んでアンインストールします。保存した図面ファイルは消えません。</p></details>
+        <details><summary>寸法が実物と合っているか心配です。</summary><p>描いた数値どおりに出力されるよう作っていますが、本ソフトは無保証です。加工や発注の前に、印刷した図面を定規で測るなどして、必ずご自身で確認してください。</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Akito0724 · ATELIER CAD は <a href="https://github.com/Akito0724/ATELIER-CAD/blob/main/LICENSE">GNU GPL v3</a> で公開しているフリーソフトウェアです。無保証です。</p>
+    <p><a href="https://github.com/Akito0724/ATELIER-CAD">ソースコード</a> · <a href="https://github.com/Akito0724/ATELIER-CAD/releases">すべての版</a> · <a href="https://github.com/Akito0724/ATELIER-CAD/blob/main/CHANGELOG.md">更新履歴</a></p>
+  </div>
+</footer>
+
+<script>
+// Set BOOTH's page here when it is ready; the support buttons appear by themselves.
+var SUPPORT_URL = "";
+(function () {
+  var REPO = "Akito0724/ATELIER-CAD";
+  var booth = document.querySelector(".js-support-booth"), soon = document.querySelector(".js-support-soon");
+  if (SUPPORT_URL) {
+    booth.href = SUPPORT_URL; booth.hidden = false; soon.hidden = true;
+    document.querySelectorAll(".js-support").forEach(function (a) { a.href = SUPPORT_URL; });
+  }
+  // Point the download buttons straight at the newest installer; fall back to the Releases page.
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel) return;
+      var exe = (rel.assets || []).find(function (a) { return /\.exe$/i.test(a.name); });
+      if (!exe) return;
+      var mb = Math.round(exe.size / 1048576);
+      document.querySelectorAll(".js-download").forEach(function (a) { a.href = exe.browser_download_url; });
+      document.querySelectorAll(".js-version").forEach(function (s) { s.textContent = rel.tag_name + " · " + mb + " MB · 無料"; });
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
