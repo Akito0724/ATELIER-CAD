@@ -30,7 +30,7 @@ const {openApp}=require('./helpers');const assert=require('assert');const fs=req
  await p.click('#bom-open');const bom=await p.$$eval('#bom-rows tr',r=>r.map(t=>[...t.querySelectorAll('input,td')].map(x=>x.value??x.textContent).join('|')));console.log('BOM rows',bom.length);assert(bom.some(t=>/キー 1u MX/.test(t)));
  // split keyboard, Choc
  await p.keyboard.press('Control+n');await p.waitForTimeout(200);
- s=await place({'kb-preset':'split','kb-switch':'choc','kb-rows':'3','kb-cols':'6','kb-thumbs':'3','kb-thumb-angle':'12','kb-legend':false});console.log('split:',s);
+ s=await place({'kb-preset':'split','kb-switch':'choc','kb-rows':'3','kb-cols':'6','kb-thumbs':'3','kb-thumb-angle':'12'});console.log('split:',s);
  names=await keysIn();assert.equal(names.length,42,'3x6+3 split = 42 keys');assert(names.some(n=>/°$/.test(n)),'rotated thumb keys');
  const groups=await p.evaluate(()=>{const k=K.drawingKeys(false);return {sw:k[0].sw.name,outlines:K.outline(k,4,2,'hull').filter(e=>e.type==='arc').length};});
  console.log('split',groups);assert.equal(groups.sw,'Choc');

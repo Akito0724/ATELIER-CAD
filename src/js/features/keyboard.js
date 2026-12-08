@@ -6,6 +6,21 @@ var KB_SWITCH={mx:{px:19.05,py:19.05,cut:14,name:'MX'},choc:{px:18,py:17,cut:13.
 // Cherry-style stabiliser wire spacing (mm) by key length.
 var KB_STAB=[[2,2.75,23.8],[3,3,38.1],[6,6,95.25],[6.25,6.25,100],[7,7,114.3]];
 var kbSpec=null;
+// KLE stores up to 12 legends per key; their order in the text depends on the alignment flag "a".
+// Position numbers: 0-2 top (left, centre, right), 3-5 middle, 6-8 bottom, 9-11 front face.
+var KB_LABEL_MAP=[[0,6,2,8,9,11,3,5,1,4,7,10],[1,7,-1,-1,9,11,4,-1,-1,-1,-1,10],[3,-1,5,-1,9,11,-1,-1,4,-1,-1,10],[4,-1,-1,-1,9,11,-1,-1,-1,-1,-1,10],
+ [0,6,2,8,10,-1,3,5,1,4,7,-1],[1,7,-1,-1,10,-1,4,-1,-1,-1,-1,-1],[3,-1,5,-1,10,-1,-1,-1,4,-1,-1,-1],[4,-1,-1,-1,10,-1,-1,-1,-1,-1,-1,-1]];
+var KB_DEFAULT_COLOR='#cccccc',KB_DEFAULT_TEXT='#000000';
+// Validates the key data stored on a key's centre point when a drawing is opened.
+function kbCleanMeta(m){
+ const num=(v,lo,hi)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<lo||v>hi)throw Error('キーの情報が不正です');return v;},col=v=>typeof v==='string'&&/^#[0-9a-f]{3,8}$/i.test(v)?v:undefined;
+ const out={w:num(m.w,0.25,24),h:num(m.h,0.25,12),sw:m.sw==='choc'?'choc':'mx',labels:Array.from({length:12},(_,i)=>typeof m.labels?.[i]==='string'?m.labels[i].slice(0,80):''),color:col(m.color)||KB_DEFAULT_COLOR,text:col(m.text)||KB_DEFAULT_TEXT,
+  draw:{outline:m.draw?.outline!==false,cutout:m.draw?.cutout!==false,stab:m.draw?.stab!==false}};
+ if(m.w2!=null){out.w2=num(m.w2,0.25,24);out.h2=num(m.h2,0.25,12);out.x2=num(m.x2||0,-12,12);out.y2=num(m.y2||0,-12,12);}
+ return out;
+}
+function kbLabelsIn(raw,align){const out=Array(12).fill('');String(raw??'').split('\n').forEach((t,i)=>{const pos=KB_LABEL_MAP[align]?.[i]??-1;if(pos>=0&&t)out[pos]=t;});return out;}
+function kbLabelsOut(labels){const inv=[];KB_LABEL_MAP[0].forEach((pos,i)=>{inv[pos]=i;});const arr=Array(12).fill('');(labels||[]).forEach((t,pos)=>{if(t)arr[inv[pos]]=t;});while(arr.length&&!arr.at(-1))arr.pop();return arr.join('\n');}
 
 // --- presets (written here from the standard key sizes; no data copied from other projects) ---
 function kbPresetRows(id){
@@ -46,7 +61,7 @@ function kbSplitKeys({rows=3,cols=6,thumbs=3,angle=10,stagger='std',gap=40,pitch
  const baseX=cols-thumbs+(thumbs>2?0.5:1),baseY=rows+top-offs[cols-2]+0.15;
  for(let k=0;k<thumbs;k++){const a=k*angle,cx=baseX+k*1.04+0.5,cy=baseY+0.5+k*k*0.07+k*Math.sin(a*Math.PI/180)*0.35;left.push({x:cx-0.5,y:cy-0.5,w:1,h:1,r:a,rx:cx,ry:cy,label:''});}
  const widthU=Math.max(...left.map(k=>k.r?k.rx+0.75:k.x+k.w)),gapU=gap/pitch.px,right=left.map(k=>{const m=2*widthU+gapU;return k.r?{...k,x:m-k.x-k.w,rx:m-k.rx,r:-k.r}:{...k,x:m-k.x-k.w};});
- return [...left,...right].map(k=>({...k,x2:0,y2:0,w2:k.w,h2:k.h}));
+ return [...left,...right].map(k=>({...k,x2:0,y2:0,w2:k.w,h2:k.h,labels:Array(12).fill(''),color:KB_DEFAULT_COLOR,text:KB_DEFAULT_TEXT}));
 }
 // Relaxed KLE text (unquoted keys, no outer brackets) -> JSON value.
 function kbParseText(text){
@@ -60,15 +75,16 @@ function kbKeysFrom(data){
  if(!Array.isArray(data)){
   if(data?.layouts?.keymap)return kbKeysFrom(data.layouts.keymap);                      // VIA
   if(data?.layouts&&typeof data.layouts==='object'){const first=Object.values(data.layouts)[0];   // QMK info.json
-   if(first?.layout)return first.layout.map(k=>({x:k.x,y:k.y,w:k.w||1,h:k.h||1,r:k.r||0,rx:k.rx||0,ry:k.ry||0,x2:0,y2:0,w2:k.w||1,h2:k.h||1,label:k.label||''}));}
+   if(first?.layout)return first.layout.map(k=>({x:k.x,y:k.y,w:k.w||1,h:k.h||1,r:k.r||0,rx:k.rx||0,ry:k.ry||0,x2:0,y2:0,w2:k.w||1,h2:k.h||1,label:k.label||'',labels:kbLabelsIn(k.label||'',4),color:KB_DEFAULT_COLOR,text:KB_DEFAULT_TEXT}));}
   throw Error('対応していない形式です（KLE・VIA・QMK info.json）');
  }
- const keys=[];let c={x:0,y:0,w:1,h:1,x2:0,y2:0,w2:0,h2:0,r:0,rx:0,ry:0},clx=0,cly=0;
+ const keys=[];let c={x:0,y:0,w:1,h:1,x2:0,y2:0,w2:0,h2:0,r:0,rx:0,ry:0},clx=0,cly=0,align=4,color=KB_DEFAULT_COLOR,text=KB_DEFAULT_TEXT;
  for(const row of data){
   if(!Array.isArray(row))continue;                 // metadata object
   for(const item of row){
-   if(typeof item==='string'){keys.push({...c,w2:c.w2||c.w,h2:c.h2||c.h,label:item});c.x+=c.w;c.w=c.h=1;c.x2=c.y2=c.w2=c.h2=0;}
+   if(typeof item==='string'){keys.push({...c,w2:c.w2||c.w,h2:c.h2||c.h,label:item,labels:kbLabelsIn(item,align),color,text});c.x+=c.w;c.w=c.h=1;c.x2=c.y2=c.w2=c.h2=0;}
    else if(item&&typeof item==='object'){
+    if(item.a!=null)align=item.a;if(typeof item.c==='string')color=item.c;if(typeof item.t==='string')text=item.t.split('\n')[0]||KB_DEFAULT_TEXT;
     if(item.r!=null)c.r=item.r;
     if(item.rx!=null){c.rx=clx=item.rx;c.x=clx;c.y=cly;}
     if(item.ry!=null){c.ry=cly=item.ry;c.x=clx;c.y=cly;}
@@ -119,52 +135,60 @@ function kbKeyName(k,sw,angle){return `キー ${kbFmt(k.w)}u${k.h!==1?'×'+kbFmt
 function kbKeyEntities(k,sw,opt){
  const a=-(k.r||0)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),T=(x,y)=>({x:Math.round((x*cs-y*sn)*1e6)/1e6,y:Math.round((x*sn+y*cs)*1e6)/1e6});
  const es=[],id=()=>crypto.randomUUID(),{poly}=kbShape(k);
- es.push({id:id(),type:'point',x:0,y:0});
+ const second=k.w2!==k.w||k.h2!==k.h||k.x2||k.y2;
+ es.push({id:id(),type:'point',x:0,y:0,kbKey:{w:k.w,h:k.h,...(second?{x2:k.x2,y2:k.y2,w2:k.w2,h2:k.h2}:{}),sw:sw.name==='Choc'?'choc':'mx',labels:(k.labels||kbLabelsIn(k.label,4)).slice(0,12),color:k.color||KB_DEFAULT_COLOR,text:k.text||KB_DEFAULT_TEXT,draw:{outline:!!opt.outline,cutout:!!opt.cutout,stab:!!opt.stab}}});
  if(opt.outline)es.push({id:id(),type:'polyline',closed:true,appearance:{width:0.7},vertices:poly.map(([x,y])=>T(x*sw.px,-y*sw.py))});
  if(opt.cutout){const h=sw.cut/2;es.push({id:id(),type:'polyline',closed:true,vertices:[[-h,h],[h,h],[h,-h],[-h,-h]].map(([x,y])=>T(x,y))});}
  if(opt.stab){const len=Math.max(k.w,k.h),vertical=k.h>k.w,st=KB_STAB.find(([lo,hi])=>len>=lo-1e-9&&len<=hi+1e-9);
   if(st&&len>=2){const d=st[2]/2;for(const s of [-1,1]){const p=vertical?T(0,s*d):T(s*d,0);es.push({id:id(),type:'circle',x:p.x,y:p.y,r:1.5,appearance:{width:0.7}});}}}
  return es;
 }
+// Adds one key (as a block instance) to ents/blocks; reuses an identical block definition when there is one.
+// The KLE data stays on the instance's centre point (kbKey), which block definitions do not keep.
+function kbAddKey(state,centre,k,sw,opt){
+ const strip=list=>list.map(({id,block,nesting,circleId,kbKey,...e})=>JSON.stringify(e,(key,v)=>typeof v==='number'?Math.round(v*1e5)/1e5:v)).sort().join('|');
+ const angle=Math.round((k.r||0)*1000)/1000,name=kbKeyName(k,sw,angle),local=kbKeyEntities(k,sw,opt),meta=local.find(e=>e.kbKey).kbKey,sig=strip(local);
+ const def=state.blocks.find(d=>!d.archived&&d.name===name&&strip(d.entities)===sig);
+ let added;
+ if(def){added=instantiateBlock(def,centre);state.ents.push(...added);}
+ else{const es=local.map(e=>shiftBlockEntity(e,centre.x,centre.y)),ids=new Set(es.map(e=>e.id)),result=createBlock([...state.ents,...es],ids,name,centre,state.blocks),reg=registerBlock(state.blocks,result.definition,result.entities);
+  for(const e of result.entities)if(result.ids.has(e.id))e.block.definitionId=reg.definition.id;state.ents=result.entities;state.blocks=reg.blocks;added=result.entities.filter(e=>result.ids.has(e.id));}
+ const pt=added.find(e=>e.type==='point');
+ if(pt){const i=state.ents.indexOf(pt);state.ents[i]={...pt,kbKey:structuredClone(meta)};}
+ return state;
+}
 function kbPlace(base,spec){
- const sw=KB_SWITCH[spec.switch],keys=spec.keys,box=kbLayout(keys,sw),s=drawing.paper?.scale||1;
- let ents=[...drawing.entities],blocks=drawing.blocks;const labels=[];
- const strip=list=>list.map(({id,block,nesting,circleId,...e})=>JSON.stringify(e,(k,v)=>typeof v==='number'?Math.round(v*1e5)/1e5:v)).sort().join('|');
- for(const k of keys){
-  const c=kbCentre(k),centre={x:base.x+(c.x-box.minX)*sw.px,y:base.y-(c.y-box.minY)*sw.py},angle=Math.round((k.r||0)*1000)/1000,name=kbKeyName(k,sw,angle);
-  const local=kbKeyEntities(k,sw,spec),sig=strip(local);
-  const def=blocks.find(d=>!d.archived&&d.name===name&&strip(d.entities)===sig);
-  if(def)ents.push(...instantiateBlock(def,centre));
-  else{const es=local.map(e=>shiftBlockEntity(e,centre.x,centre.y)),ids=new Set(es.map(e=>e.id)),result=createBlock([...ents,...es],ids,name,centre,blocks),reg=registerBlock(blocks,result.definition,result.entities);
-   for(const e of result.entities)if(result.ids.has(e.id))e.block.definitionId=reg.definition.id;ents=result.entities;blocks=reg.blocks;}
-  const label=kbLabel(k.label);
-  if(spec.legend&&label){const h=Math.min(3,sw.py*0.16),a=-(k.r||0)*Math.PI/180,lx=-k.w*sw.px/2+1.6,ly=k.h*sw.py/2-1.6-h;
-   labels.push({id:crypto.randomUUID(),type:'text',text:label,height:h,rotation:-(k.r||0),x:centre.x+lx*Math.cos(a)-ly*Math.sin(a),y:centre.y+lx*Math.sin(a)+ly*Math.cos(a)});}
- }
- commit([...ents,...labels],`キー ${keys.length}個を配置しました（${kbFmt(box.widthMM)} × ${kbFmt(box.heightMM)} mm）`,blocks);
+ const sw=KB_SWITCH[spec.switch],keys=spec.keys,box=kbLayout(keys,sw),state={ents:[...drawing.entities],blocks:drawing.blocks};
+ for(const k of keys){const c=kbCentre(k);kbAddKey(state,{x:base.x+(c.x-box.minX)*sw.px,y:base.y-(c.y-box.minY)*sw.py},k,sw,spec);}
+ commit(state.ents,`キー ${keys.length}個を配置しました（${kbFmt(box.widthMM)} × ${kbFmt(box.heightMM)} mm）`,state.blocks);
 }
 function keyboardClick(p){try{if(!kbSpec)return;kbPlace(p,kbSpec);kbSpec=null;setTool('select');update();}catch(err){status(err.message);}}
 function keyboardInstruction(){return kbSpec?`配列の左上（左上のキーの外形の角）をクリック。座標を数字で入力しても置けます。Escで中止。`:'';}
 
 // --- reading keys back from the drawing (for export) ---
-function kbDrawingKeys(onlySelected){
+function kbGroups(){
  const defs=new Map(drawing.blocks.map(d=>[d.id,d])),groups=new Map();
  for(const e of drawing.entities){if(!e.block)continue;const d=defs.get(e.block.definitionId);if(!d||!/^キー /.test(d.name))continue;
-  if(!groups.has(e.block.id))groups.set(e.block.id,{name:d.name,es:[],selected:false});const g=groups.get(e.block.id);g.es.push(e);if(selected.has(e.id))g.selected=true;}
- let list=[...groups.values()];if(onlySelected&&list.some(g=>g.selected))list=list.filter(g=>g.selected);
- const texts=drawing.entities.filter(e=>e.type==='text'&&!e.block);
- return list.map(g=>{
-  const m=g.name.match(/^キー ([\d.]+)u(?:×([\d.]+)u)?(（L字）)? (MX|Choc)(?: (-?[\d.]+)°)?/);if(!m)return null;
-  const sw=m[4]==='Choc'?KB_SWITCH.choc:KB_SWITCH.mx,w=+m[1],h=m[2]?+m[2]:1,pt=g.es.find(e=>e.type==='point');if(!pt)return null;
-  // angle from the geometry (survives rotating the block), else from the name
-  const poly=g.es.filter(e=>e.type==='polyline').sort((a,b)=>b.vertices.length-a.vertices.length||(Math.hypot(b.vertices[1].x-b.vertices[0].x,b.vertices[1].y-b.vertices[0].y)-Math.hypot(a.vertices[1].x-a.vertices[0].x,a.vertices[1].y-a.vertices[0].y)))[0];
-  const angle=poly?-Math.atan2(poly.vertices[1].y-poly.vertices[0].y,poly.vertices[1].x-poly.vertices[0].x)*180/Math.PI:+(m[5]||0);
-  const r=Math.round(angle*1000)/1000;
-  const iso=!!m[3]?{x2:-0.25,y2:0,w2:1.5,h2:1}:null;
-  // label: a text whose position lies inside this key
-  const a=-r*Math.PI/180,inside=t=>{const dx=t.x-pt.x,dy=t.y-pt.y,u=dx*Math.cos(-a)-dy*Math.sin(-a),v=dx*Math.sin(-a)+dy*Math.cos(-a);return Math.abs(u)<w*sw.px/2&&Math.abs(v)<h*sw.py/2;};
-  return {cx:pt.x,cy:pt.y,w,h,r:Math.abs(r)<1e-6?0:r,iso,sw,label:texts.find(inside)?.text||''};
- }).filter(Boolean);
+  if(!groups.has(e.block.id))groups.set(e.block.id,{id:e.block.id,name:d.name,es:[]});groups.get(e.block.id).es.push(e);}
+ return [...groups.values()];
+}
+// One key read back from the drawing: centre (world mm), size and shape (u), rotation (deg, KLE sense), legends, colours.
+function kbKeyFromGroup(g){
+ const pt=g.es.find(e=>e.type==='point');if(!pt)return null;
+ const m=g.name.match(/^キー ([\d.]+)u(?:×([\d.]+)u)?(（L字）)? (MX|Choc)(?: (-?[\d.]+)°)?/);if(!m&&!pt.kbKey)return null;
+ const meta=pt.kbKey||{w:+m[1],h:m[2]?+m[2]:1,...(m[3]?{x2:-0.25,y2:0,w2:1.5,h2:1}:{}),sw:m[4]==='Choc'?'choc':'mx',labels:Array(12).fill(''),color:KB_DEFAULT_COLOR,text:KB_DEFAULT_TEXT,draw:{outline:true,cutout:true,stab:true}};
+ const sw=KB_SWITCH[meta.sw]||KB_SWITCH.mx;
+ // rotation from the geometry, so rotating the block with the rotate tool is picked up
+ const poly=g.es.filter(e=>e.type==='polyline').sort((a,b)=>b.vertices.length-a.vertices.length||(Math.hypot(b.vertices[1].x-b.vertices[0].x,b.vertices[1].y-b.vertices[0].y)-Math.hypot(a.vertices[1].x-a.vertices[0].x,a.vertices[1].y-a.vertices[0].y)))[0];
+ let r=poly?-Math.atan2(poly.vertices[1].y-poly.vertices[0].y,poly.vertices[1].x-poly.vertices[0].x)*180/Math.PI:(m?+(m[5]||0):0);
+ r=Math.round(r*1000)/1000;if(Math.abs(r)<1e-6)r=0;
+ const iso=meta.w2!=null&&(meta.w2!==meta.w||meta.h2!==meta.h||meta.x2||meta.y2)?{x2:meta.x2||0,y2:meta.y2||0,w2:meta.w2,h2:meta.h2}:null;
+ return {id:g.id,cx:pt.x,cy:pt.y,w:meta.w,h:meta.h,r,iso,sw,labels:meta.labels||Array(12).fill(''),label:(meta.labels||[]).find(Boolean)||'',color:meta.color||KB_DEFAULT_COLOR,text:meta.text||KB_DEFAULT_TEXT,draw:meta.draw||{outline:true,cutout:true,stab:true}};
+}
+function kbDrawingKeys(onlySelected){
+ let gs=kbGroups();
+ if(onlySelected){const sel=gs.filter(g=>g.es.some(e=>selected.has(e.id)));if(sel.length)gs=sel;}
+ return gs.map(kbKeyFromGroup).filter(Boolean);
 }
 // Sorted the way kbplacer numbers switches: rows from the top, left to right; rotated keys afterwards.
 function kbSorted(keys){
@@ -176,10 +200,12 @@ function kbSorted(keys){
  return {rows,rot,order:[...rows.flatMap(r=>r.keys),...rot]};
 }
 function kbToKLE(keys){
- const {rows,rot}=kbSorted(keys),R=v=>Math.round(v*1e4)/1e4,out=[];let curY=0;
- const props=(k,extra)=>{const p={...extra};if(k.w!==1)p.w=R(k.w);if(k.h!==1)p.h=R(k.h);if(k.iso){p.x2=k.iso.x2;p.w2=k.iso.w2;p.h2=k.iso.h2;}return p;};
- for(const r of rows){const row=[];let curX=0;r.keys.forEach((k,i)=>{const x=R(k.ux-k.w/2),extra={};if(i===0&&Math.abs(r.top-curY)>1e-4)extra.y=R(r.top-curY);if(Math.abs(x-curX)>1e-4)extra.x=R(x-curX);const p=props(k,extra);if(Object.keys(p).length)row.push(p);row.push(k.label);curX=x+k.w;});out.push(row);curY=r.top+1;}
- for(const k of rot){out.push([props(k,{r:R(k.r),rx:R(k.ux),ry:R(k.uy),x:R(-k.w/2),y:R(-k.h/2)}),k.label]);}
+ const {rows,rot}=kbSorted(keys),R=v=>Math.round(v*1e4)/1e4,out=[];let curY=0,color=KB_DEFAULT_COLOR,text=KB_DEFAULT_TEXT,first=true;
+ const props=(k,extra)=>{const p={...extra};if(first){p.a=0;first=false;}if(k.color!==color){p.c=k.color;color=k.color;}if(k.text!==text){p.t=k.text;text=k.text;}
+  if(k.w!==1)p.w=R(k.w);if(k.h!==1)p.h=R(k.h);if(k.iso){if(k.iso.x2)p.x2=R(k.iso.x2);if(k.iso.y2)p.y2=R(k.iso.y2);p.w2=R(k.iso.w2);p.h2=R(k.iso.h2);}return p;};
+ const label=k=>kbLabelsOut(k.labels&&k.labels.some(Boolean)?k.labels:[k.label||'']);
+ for(const r of rows){const row=[];let curX=0;r.keys.forEach((k,i)=>{const x=R(k.ux-k.w/2),extra={};if(i===0&&Math.abs(r.top-curY)>1e-4)extra.y=R(r.top-curY);if(Math.abs(x-curX)>1e-4)extra.x=R(x-curX);const p=props(k,extra);if(Object.keys(p).length)row.push(p);row.push(label(k));curX=x+k.w;});out.push(row);curY=r.top+1;}
+ for(const k of rot){out.push([props(k,{r:R(k.r),rx:R(k.ux),ry:R(k.uy),x:R(-k.w/2),y:R(-k.h/2)}),label(k)]);}
  return JSON.stringify(out);
 }
 // Board outline: convex hull of each group of keys, grown by margin with rounded corners of the given radius.
@@ -231,7 +257,7 @@ function kbDownload(name,text,type){const u=URL.createObjectURL(new Blob([text],
  $('kb-kle-text').addEventListener('keydown',e=>e.stopPropagation());
  $('kb-kle-file').onchange=async()=>{const f=$('kb-kle-file').files[0];if(!f)return;$('kb-kle-text').value=await f.text();summary();};
  $('kb-place').onclick=()=>{try{if(!$('kb-outline').checked&&!$('kb-cutout').checked)throw Error('キーの外形かスイッチの穴のどちらかは描いてください');
-   kbSpec={keys:keys(),switch:$('kb-switch').value,outline:$('kb-outline').checked,cutout:$('kb-cutout').checked,stab:$('kb-stab').checked,legend:$('kb-legend').checked};dlg.close();setTool('keyboard-place');}
+   kbSpec={keys:keys(),switch:$('kb-switch').value,outline:$('kb-outline').checked,cutout:$('kb-cutout').checked,stab:$('kb-stab').checked};dlg.close();setTool('keyboard-place');}
   catch(e){$('kb-summary').textContent=e.message;}};
  $('kb-cancel').onclick=()=>dlg.close();$('kb-close2').onclick=()=>dlg.close();
  // KiCad export

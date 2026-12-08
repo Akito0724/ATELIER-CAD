@@ -1,5 +1,6 @@
   function update() {
     productUI?.refresh();
+    kbRefreshPanel();
     renderAppearanceControls();
     renderObjectProperties();
     refreshPaperUI();

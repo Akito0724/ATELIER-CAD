@@ -190,6 +190,7 @@
     paintFrame();paintEditBackground();
     const visibleEntities = selectionDrag?.preview ? selectionDrag.preview.entities : vertexDrag?.preview ? drawing.entities.map((e) => e.id === vertexDrag.original.id ? vertexDrag.preview : e) : dimensionDrag?.preview ? drawing.entities.map((e) => e.id === dimensionDrag.original.id ? dimensionDrag.preview : e) : stretch?.preview?.entities || repeat?.preview?.retained || drawing.entities;
     paintEntitiesFast(visibleEntities);
+    paintKeycaps();
     if (start && pointer && !numericState?.preview) {
       if (["line", "centerline", "rect", "circle"].includes(tool)) {
         const preview = makeSketchEntity(tool, start, pointer);
@@ -228,6 +229,7 @@
       }
     }
     paintClipboardPreview();
+    paintKeyboardPreview();
     paintExtensionPreview();
     paintOrigin();
     paintSketchPreview();
