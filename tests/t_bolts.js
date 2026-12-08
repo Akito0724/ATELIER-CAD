@@ -1,7 +1,7 @@
 const {openApp}=require('./helpers');const assert=require('assert');
 (async()=>{
  const {b,p,errs}=await openApp();
- const pick=async o=>{await p.click('#bolt-open60');await p.waitForTimeout(120);await p.selectOption('#bolt-kind60',o.kind);await p.selectOption('#bolt-size60',o.size);await p.fill('#bolt-len60',String(o.len));await p.selectOption('#bolt-view60',o.view||'side');await p.selectOption('#bolt-dir60',o.dir||'down');await p.dispatchEvent('#bolt-len60','input');const sum=await p.textContent('#hole-summary59');await p.click('#hole-place59');await p.waitForTimeout(80);return sum;};
+ const pick=async o=>{await p.click('#bolt-open');await p.waitForTimeout(120);await p.selectOption('#bolt-kind',o.kind);await p.selectOption('#bolt-size',o.size);await p.fill('#bolt-len',String(o.len));await p.selectOption('#bolt-view',o.view||'side');await p.selectOption('#bolt-dir',o.dir||'down');await p.dispatchEvent('#bolt-len','input');const sum=await p.textContent('#hole-summary');await p.click('#hole-place');await p.waitForTimeout(80);return sum;};
  const place=async xy=>{await p.mouse.move(700,450);await p.keyboard.type(xy);await p.keyboard.press('Enter');await p.waitForTimeout(150);};
  const cases=[
   {kind:'socket',size:'M8',len:30,at:'0,0'},{kind:'socket',size:'M8',len:30,at:'40,0'},

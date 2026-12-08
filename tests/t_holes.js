@@ -1,10 +1,10 @@
 const {openApp}=require('./helpers');const assert=require('assert');
 (async()=>{
  const {b,p,errs}=await openApp();
- const pick=async(o)=>{await p.click('#toolbar60 [data-tool="hole56"]');await p.waitForTimeout(150);
-   if(o.board){await p.click('#hole-tab-board59');await p.selectOption('#board-kind59',o.board);await p.selectOption('#board-hole59',o.kind);}
-   else{await p.click('#hole-tab-hole59');await p.selectOption('#hole-kind59',o.kind);await p.selectOption('#hole-size59',o.size);if(o.grade)await p.selectOption('#hole-grade59',o.grade);}
-   const sum=await p.textContent('#hole-summary59');await p.click('#hole-place59');await p.waitForTimeout(100);return sum;};
+ const pick=async(o)=>{await p.click('#app-toolbar [data-tool="hole-tool"]');await p.waitForTimeout(150);
+   if(o.board){await p.click('#hole-tab-board');await p.selectOption('#board-kind',o.board);await p.selectOption('#board-hole',o.kind);}
+   else{await p.click('#hole-tab-hole');await p.selectOption('#hole-kind',o.kind);await p.selectOption('#hole-size',o.size);if(o.grade)await p.selectOption('#hole-grade',o.grade);}
+   const sum=await p.textContent('#hole-summary');await p.click('#hole-place');await p.waitForTimeout(100);return sum;};
  const place=async xy=>{await p.mouse.move(700,450);await p.keyboard.type(xy);await p.keyboard.press('Enter');await p.waitForTimeout(150);};
  console.log(await pick({kind:'clear',size:'M4',grade:'2'})); await place('50,50'); await place('80,50');
  console.log('guide:',await p.textContent('#operation-guide'));

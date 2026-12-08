@@ -15,7 +15,7 @@ async function openApp(opts={}){
   const b=await chromium.launch();const ctx=await newContext(b,opts);const p=await ctx.newPage();
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERR '+e.message)); p.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
   await p.goto(opts.url||await url(opts.which||'app')); await p.waitForTimeout(1000);
-  const cmd=async c=>{await p.focus('#command-input43');await p.keyboard.type(c);await p.keyboard.press('Enter');await p.waitForTimeout(150)};
+  const cmd=async c=>{await p.focus('#command-input, #command-input43');await p.keyboard.type(c);await p.keyboard.press('Enter');await p.waitForTimeout(150)};
   const click=async(x,y)=>{await p.mouse.move(x,y,{steps:3});await p.waitForTimeout(40);await p.mouse.click(x,y);await p.waitForTimeout(80)};
   const save=async()=>{const dl=p.waitForEvent('download',{timeout:5000});await p.keyboard.press('Control+s');const d=await dl;const f=path.join(__dirname,'out',Date.now()+'.atelier');await d.saveAs(f);return JSON.parse(fs.readFileSync(f,'utf8'));};
   const reload=async()=>{await p.reload();await p.waitForTimeout(900);if(await p.$('#backup-dialog[open]'))await p.click('#backup-new');};

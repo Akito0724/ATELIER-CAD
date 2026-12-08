@@ -174,7 +174,7 @@
   }
   function aidSettings() {
     const o = Object.fromEntries(aidKeys.map((k) => [k, $("snap-" + k).checked]));
-    return snapSettings42({ ...o, ortho: shift || $("ortho").checked, angle: $("angle-lock").checked, angleStep: Number($("angle-step").value), grid: $("grid-snap").checked, spacing: Number($("spacing").value) });
+    return snapSettings({ ...o, ortho: shift || $("ortho").checked, angle: $("angle-lock").checked, angleStep: Number($("angle-step").value), grid: $("grid-snap").checked, spacing: Number($("spacing").value) });
   }
   function snapped(p) {
     const settings = aidSettings();

@@ -1,7 +1,7 @@
   function renderPanel() {
-    if (tool === "hole56") {
+    if (tool === "hole-tool") {
       $("geometry").hidden = true;
-      $("instruction").textContent = window.holeInstruction59 ? window.holeInstruction59() : "";
+      $("instruction").textContent = window.holeInstruction ? window.holeInstruction() : "";
       return;
     }
     if (tool === "paste") {
@@ -220,7 +220,7 @@
     renderPanel();if(tool==='centerline'){$('fields').innerHTML+=field('centerOverrun','両端のはみ出し（用紙上 mm）',centerOverrun);$('geometry').hidden=false;}
     let guide2 = $("instruction").textContent;
     if (start && ["line", "centerline", "rect", "circle", "move", "copy"].includes(tool)) guide2 = tool === "circle" ? "\u5186\u5468\u4E0A\u306E\u70B9\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : tool === "move" || tool === "copy" ? tool === "copy" ? "\u914D\u7F6E\u5148\u3092\u30AF\u30EA\u30C3\u30AF\u3002\u7D9A\u3051\u3066\u8907\u5199\u3001Esc\u3067\u7D42\u4E86\u3002" : "\u79FB\u52D5\u5148\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : "\u7D42\u70B9\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\u3002";
-    if(tool==="balloon")guide2=balloonState42?"番号の配置位置をクリック":"対象の図形 → 番号の配置位置をクリック";if(tool==="basecopy")guide2="コピーの基準点をクリック。貼り付けはCtrl＋V";if(tool==="bom-place")guide2="部品表の左上をクリック";$("operation-guide").textContent = names2[tool] + "：" + guide2;
+    if(tool==="balloon")guide2=balloonState?"番号の配置位置をクリック":"対象の図形 → 番号の配置位置をクリック";if(tool==="basecopy")guide2="コピーの基準点をクリック。貼り付けはCtrl＋V";if(tool==="bom-place")guide2="部品表の左上をクリック";$("operation-guide").textContent = names2[tool] + "：" + guide2;
   }
   function toggleAids(open) {
     if(!open&&productUI?.pinned('aid-settings'))return;if (open) {

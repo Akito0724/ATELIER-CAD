@@ -1,4 +1,4 @@
-  install42();
+  installAssembly();
   productUI=installProductivity();
   function installSnapCollapse(){
     if(!document.createElement)return;

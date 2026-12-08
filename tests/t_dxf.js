@@ -10,7 +10,7 @@ const {openApp}=require('./helpers');const fs=require('fs');
  await p.keyboard.press('Escape');
  // add text through evaluate? use output both variants
  for(const [name,frame] of [['out/plain.dxf',false],['out/frame.dxf',true]]){
-  await p.click('#export60'); await p.click('#menu-dxf'); await p.waitForTimeout(300);
+  await p.click('#export-button'); await p.click('#menu-dxf'); await p.waitForTimeout(300);
   const boxes=await p.$$('#output-dialog input[type=checkbox]'); if(frame&&boxes[1]) await boxes[1].check();
   const dl=p.waitForEvent('download'); await p.click('text=DXFをダウンロード'); const d=await dl; await d.saveAs(name);
   await p.keyboard.press('Escape');

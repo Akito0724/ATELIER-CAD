@@ -1,4 +1,4 @@
-try{document.documentElement.classList.add("shell60");var p60=localStorage.getItem("atelier-cad-theme-pref60")||localStorage.getItem("atelier-cad-theme");if(p60==="system")p60=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"paper";document.documentElement.dataset.theme=p60==="dark"?"dark":"paper"}catch{document.documentElement.dataset.theme="paper"}
+try{document.documentElement.classList.add("app-shell");var p60=localStorage.getItem("atelier-cad-theme-pref60")||localStorage.getItem("atelier-cad-theme");if(p60==="system")p60=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"paper";document.documentElement.dataset.theme=p60==="dark"?"dark":"paper"}catch{document.documentElement.dataset.theme="paper"}
 /* UI scale: the desktop app zooms the whole page (like Ctrl +). CSS zoom is not used: it shifts canvas pointer coordinates. */
-window.applyUiScale56=function(f){f=Number(f);if(!(f>=0.5&&f<=3))f=1;if(window.atelierDesktop&&window.atelierDesktop.setZoom)window.atelierDesktop.setZoom(f);};
-try{applyUiScale56(localStorage.getItem("atelier-ui-scale")||1.15)}catch{}
+window.applyUiScale=function(f){f=Number(f);if(!(f>=0.5&&f<=3))f=1;if(window.atelierDesktop&&window.atelierDesktop.setZoom)window.atelierDesktop.setZoom(f);};
+try{applyUiScale(localStorage.getItem("atelier-ui-scale")||1.15)}catch{}

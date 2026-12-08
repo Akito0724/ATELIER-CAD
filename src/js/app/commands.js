@@ -22,8 +22,8 @@
     update();
   }
   function setTool(t) {
-    pointDimension47=t==="pointdimension";const displayTool47=t;if(pointDimension47){t="dimension";dimDefaults={...dimDefaults,kind:"auto",source:"points"};}
-    if(!['select','paste','basecopy','bom-place','block-create','block-insert'].includes(t))lastCommand42=displayTool47;baseCopy42=null;balloonState42=null;snapOnce42=null;
+    pointDimensionMode=t==="pointdimension";const displayTool=t;if(pointDimensionMode){t="dimension";dimDefaults={...dimDefaults,kind:"auto",source:"points"};}
+    if(!['select','paste','basecopy','bom-place','block-create','block-insert'].includes(t))lastCommand=displayTool;baseCopy=null;balloonState=null;snapOnce=null;
     quickDraw=null;const held=productUI?.held()||[];if($('quick-draw'))$('quick-draw').hidden=true;pasteState = null;
     selectionDrag = null;
     closeNumeric();
@@ -51,10 +51,10 @@
     clearAid();
     if (["offset", "trim", "text", "dimension", "chaindimension", "stretch", "centermark", "extend", "leader"].includes(t)) selected.clear();
     document.querySelectorAll("[data-tool]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tool === displayTool47);
-      b.setAttribute("aria-pressed", String(b.dataset.tool === displayTool47));
+      b.classList.toggle("active", b.dataset.tool === displayTool);
+      b.setAttribute("aria-pressed", String(b.dataset.tool === displayTool));
     });
-    $("tool-label").textContent = pointDimension47?"2点寸法":names2[t];
+    $("tool-label").textContent = pointDimensionMode?"2点寸法":names2[t];
     syncContextChip();
     if (repeatTools.includes(t)) beginRepeat(t);
     if (sketchTools.includes(t)) {

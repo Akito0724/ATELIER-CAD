@@ -54,7 +54,7 @@
     if (e.type === "arc") return onArc(e, Math.atan2(p.y - e.y, p.x - e.x)) ? Math.abs(distance(p, e) - e.r) : Math.min(distance(p, polar2(e, e.start)), distance(p, polar2(e, e.start + e.sweep)));
     return Math.min(...segments(e).map(([a, b]) => segDistance(p, a, b)));
   }
-  function translate040(e, dx, dy) {
+  function translateBase(e, dx, dy) {
     let n2 = extraTypes.includes(e.type) ? mapExtra(e, (p) => ({ x: p.x + dx, y: p.y + dy })) : e.type === "hatch" ? { ...e, loops: e.loops.map((l) => l.map((p) => ({ x: p.x + dx, y: p.y + dy }))) } : { ...e, x: e.x + dx, y: e.y + dy };
     if (e.block) n2.block = { ...e.block, x: e.block.x + dx, y: e.block.y + dy };
     if (e.type === "leader") n2.bendX += dx;
@@ -68,7 +68,7 @@
     let p = es.flatMap((e) => points(e, es));
     return p.length ? { minX: Math.min(...p.map((p2) => p2.x)), maxX: Math.max(...p.map((p2) => p2.x)), minY: Math.min(...p.map((p2) => p2.y)), maxY: Math.max(...p.map((p2) => p2.y)) } : null;
   }
-  function validateDocument040(d, { preserveIds = false } = {}) {
+  function validateDocumentBase(d, { preserveIds = false } = {}) {
     if (d?.format !== "atelier-cad" || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(d.version) || d.units !== "mm" || !Array.isArray(d.entities) || d.entities.length > 2e4) throw Error("\u5BFE\u5FDC\u3059\u308BATELIER CAD\u56F3\u9762\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002");
     const documentLayers = validateLayers(d.layers);
     const ids = /* @__PURE__ */ new Map();
@@ -154,7 +154,7 @@
       Object.assign(this, this.future.pop());
     }
   };
-  function transformSelection040(es, ids, dx, dy, copy = false) {
+  function transformSelectionBase(es, ids, dx, dy, copy = false) {
     if (!Number.isFinite(dx) || !Number.isFinite(dy)) throw Error("\u79FB\u52D5\u91CF\u304C\u4E0D\u6B63\u3067\u3059\u3002");
     ids = blockSelection(es, ids);
     const groupMap = new Map(es.filter((e) => ids.has(e.id) && e.block).map((e) => [e.block.id, copy ? crypto.randomUUID() : e.block.id]));
@@ -186,7 +186,7 @@
       return e.type !== "leader" && refs.length && e.refs.every((r) => r.kind !== "fixed") && refs.every((id) => ids.has(id)) ? translate(e, dx, dy) : e;
     }), ids: new Set(moved.map((e) => e.id)) };
   }
-  function windowBase48(es, a, b, references = es) {
+  function windowBase(es, a, b, references = es) {
     const loX = Math.min(a.x, b.x), hiX = Math.max(a.x, b.x), loY = Math.min(a.y, b.y), hiY = Math.max(a.y, b.y);
     const contained = es.filter((e) => {
       if (e.type === "construction") return a.x > b.x && !!clipConstruction(e, { minX: loX, maxX: hiX, minY: loY, maxY: hiY });
@@ -204,7 +204,7 @@
     });
   }
   function offsetEntity(e, d, side) {
-    if(e.type==="polyline"){if(e.block)throw Error("ブロックを解除してから編集してください");if(!Number.isFinite(d)||d<=0)throw Error("距離は0より大きくしてください");return offsetPolyline47(e,d,side);}
+    if(e.type==="polyline"){if(e.block)throw Error("ブロックを解除してから編集してください");if(!Number.isFinite(d)||d<=0)throw Error("距離は0より大きくしてください");return offsetPolyline(e,d,side);}
     if (e.block) throw Error("\u30D6\u30ED\u30C3\u30AF\u3092\u89E3\u9664\u3057\u3066\u304B\u3089\u7DE8\u96C6\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     if (!["line", "rect", "circle", "arc", "construction"].includes(e.type)) throw Error("\u30AA\u30D5\u30BB\u30C3\u30C8\u306F\u7DDA\u5206\u30FB\u9577\u65B9\u5F62\u30FB\u5186\u30FB\u5186\u5F27\u306B\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u3059\u3002");
     if (!Number.isFinite(d) || d <= 0) throw Error("\u30AA\u30D5\u30BB\u30C3\u30C8\u8DDD\u96E2\u306F0\u3088\u308A\u5927\u304D\u304F\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
@@ -266,7 +266,7 @@
     if (e.type === "line") return entity("line", lineAt(e, a), lineAt(e, b));
     return { id: crypto.randomUUID(), type: "arc", x: e.x, y: e.y, r: e.r, start: angle((e.start || 0) + a), sweep: b - a };
   }
-  function trimBase48(target, others, p) {
+  function trimBase(target, others, p) {
     if (target.block) throw Error("\u30D6\u30ED\u30C3\u30AF\u3092\u89E3\u9664\u3057\u3066\u304B\u3089\u7DE8\u96C6\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     if (!["line", "rect", "polyline", "circle", "arc"].includes(target.type)) throw Error("\u3053\u306E\u56F3\u5F62\u306E\u30C8\u30EA\u30E0\u306F\u672A\u5BFE\u5FDC\u3067\u3059\u3002\u7DDA\u5206\u30FB\u9577\u65B9\u5F62\u30FB\u5186\u30FB\u5186\u5F27\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     others = others.filter((e2) => ["line", "rect", "circle", "arc", "polyline", "construction"].includes(e2.type));

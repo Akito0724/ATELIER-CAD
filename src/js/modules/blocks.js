@@ -1,7 +1,7 @@
   // .sites-checkout/dist/blocks.mjs
   var BLOCK_LIMIT = 200;
   var uid2 = () => crypto.randomUUID();
-  function blockSelection(es, ids) {const annotations42=new Set(es.filter(e=>ids.has(e.id)&&e.assembly42).map(e=>e.assembly42.group));ids=new Set([...ids,...es.filter(e=>annotations42.has(e.assembly42?.group)).map(e=>e.id)]);
+  function blockSelection(es, ids) {const assemblyAnnotations=new Set(es.filter(e=>ids.has(e.id)&&e.assembly42).map(e=>e.assembly42.group));ids=new Set([...ids,...es.filter(e=>assemblyAnnotations.has(e.assembly42?.group)).map(e=>e.id)]);
     const groups = new Set(es.filter((e) => ids.has(e.id) && e.block).map((e) => e.block.id));
     return new Set(es.filter((e) => ids.has(e.id) || e.block && groups.has(e.block.id)).map((e) => e.id));
   }
@@ -29,7 +29,7 @@
     if (e.refs) n2.refs = e.refs.map((r) => r.kind === "fixed" ? { ...r, x: r.x + dx, y: r.y + dy } : { ...r });
     return n2;
   }
-  function validateBlockDefinition040(d) {
+  function validateBlockDefinitionBase(d) {
     if (!d || typeof d.id !== "string" || !d.id || d.id.length > 160 || typeof d.name !== "string" || !d.name.trim() || d.name.length > 80 || !Array.isArray(d.entities) || !d.entities.length || d.entities.length > 2e4) throw Error("\u30D6\u30ED\u30C3\u30AF\u306E\u540D\u524D\u307E\u305F\u306F\u5185\u5BB9\u304C\u4E0D\u6B63\u3067\u3059\u3002");
     if (d.entities.some((e) => !e || e.block || e.type === "construction")) throw Error("\u5165\u308C\u5B50\u306E\u30D6\u30ED\u30C3\u30AF\u30FB\u88DC\u52A9\u7DDA\u306F\u767B\u9332\u3067\u304D\u307E\u305B\u3093\u3002");
     const entities = validateDocument(documentData(d.entities), { preserveIds: true });
@@ -56,12 +56,12 @@
       return n2;
     });
   }
-  function createBlock040(es, ids, name, base) {
+  function createBlockBase(es, ids, name, base) {
     if (!base || !Number.isFinite(base.x) || !Number.isFinite(base.y)) throw Error("\u57FA\u6E96\u70B9\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     const chosen = blockSources(es, ids), definition = validateBlockDefinition({ id: uid2(), name, createdAt: Date.now(), entities: chosen.map((e) => shiftBlockEntity(e, -base.x, -base.y)) }), groupId = uid2(), members = new Set(chosen.map((e) => e.id));
     return { definition, ids: members, entities: es.map((e) => members.has(e.id) ? { ...e, block: { id: groupId, definitionId: definition.id, memberId: e.id, x: base.x, y: base.y } } : e) };
   }
-  function instantiateBlock040(def, base) {
+  function instantiateBlockBase(def, base) {
     const d = validateBlockDefinition(def), group = uid2(), map = new Map(d.entities.map((e) => [e.id, uid2()]));
     return d.entities.map((e) => {
       const n2 = shiftBlockEntity(e, base.x, base.y);
@@ -87,7 +87,7 @@
       return n2;
     });
   }
-  function readBlockDocument040(data) {
+  function readBlockDocumentBase(data) {
     if (JSON.stringify(data).length > 4e6) throw Error("\u56F3\u9762\u306E\u4FDD\u5B58\u4E0A\u9650\u3092\u8D85\u3048\u3066\u3044\u307E\u3059\u3002\u4E0D\u8981\u306A\u30D6\u30ED\u30C3\u30AF\u767B\u9332\u3092\u524A\u9664\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     const blocks = validateBlockDefinitions(data.blocks || []), entities = validateDocument(data);
     const defs = new Map(blocks.map((d) => [d.id, d])), groups = /* @__PURE__ */ new Map();

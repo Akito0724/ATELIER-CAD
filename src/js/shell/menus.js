@@ -1,8 +1,8 @@
 // ---------- Pop-over menus (ファイル / 書き出す / 設定 / tool flyouts / お気に入り) ----------
-// A button with data-menu60="<panel id>" opens that .menu60 panel below itself. Clicking a command in a panel
+// A button with data-popmenu="<panel id>" opens that .popmenu panel below itself. Clicking a command in a panel
 // closes it; labels marked data-keep-open (theme, UI size, check boxes) leave it open.
 function closeMenus(except){
- for(const panel of document.querySelectorAll('.menu60:not([hidden])'))if(panel!==except){panel.hidden=true;document.querySelector(`[data-menu60="${panel.id}"]`)?.setAttribute('aria-expanded','false');}
+ for(const panel of document.querySelectorAll('.popmenu:not([hidden])'))if(panel!==except){panel.hidden=true;document.querySelector(`[data-popmenu="${panel.id}"]`)?.setAttribute('aria-expanded','false');}
 }
 function placeMenu(button,panel){
  const r=button.getBoundingClientRect();panel.style.top=Math.round(r.bottom+6)+'px';
@@ -10,13 +10,13 @@ function placeMenu(button,panel){
  panel.style.left=Math.round(Math.max(8,Math.min(innerWidth-width-8,left)))+'px';
 }
 (function installMenus(){
- for(const button of document.querySelectorAll('[data-menu60]')){
-  const panel=$(button.dataset.menu60);
+ for(const button of document.querySelectorAll('[data-popmenu]')){
+  const panel=$(button.dataset.popmenu);
   button.addEventListener('click',e=>{e.stopPropagation();const open=panel.hidden;closeMenus(panel);panel.hidden=!open;button.setAttribute('aria-expanded',String(open));if(open)placeMenu(button,panel);});
  }
- for(const panel of document.querySelectorAll('.menu60')){
+ for(const panel of document.querySelectorAll('.popmenu')){
   panel.addEventListener('click',e=>{if(e.target.closest('[data-keep-open]'))return;if(e.target.closest('button,a'))setTimeout(closeMenus,0);});
  }
- document.addEventListener('click',e=>{if(!e.target.closest('.menu60'))closeMenus();});
+ document.addEventListener('click',e=>{if(!e.target.closest('.popmenu'))closeMenus();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();},true);
 })();

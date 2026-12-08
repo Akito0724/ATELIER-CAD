@@ -49,7 +49,7 @@
     }
     if(input.centerOverrun!==undefined){if(!num(input.centerOverrun,0,100))throw Error('中心線のはみ出し量が不正です。');out.centerOverrun=input.centerOverrun;}return out;
   }
-  function nativeFile040(drawing2, name, workspace = {}) {
+  function nativeFileBase(drawing2, name, workspace = {}) {
     const data = { ...documentData(drawing2.entities, drawing2.blocks, drawing2.layers, drawing2.paper), nativeVersion: 1, name: String(name || "\u7121\u984C").slice(0, 80), workspace: validateWorkspace(workspace) };
     readBlockDocument(data);
     return data;

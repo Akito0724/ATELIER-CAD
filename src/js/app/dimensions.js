@@ -19,7 +19,7 @@
       html = choices("dimKind", "\u5BF8\u6CD5\u30E2\u30FC\u30C9", { auto: "\u30B9\u30DE\u30FC\u30C8\u5BF8\u6CD5\uFF08\u81EA\u52D5\uFF09", angular: "\u89D2\u5EA6\u5BF8\u6CD5", horizontal: "\u6C34\u5E73\u8DDD\u96E2\uFF08\u624B\u52D5\uFF09", vertical: "\u5782\u76F4\u8DDD\u96E2\uFF08\u624B\u52D5\uFF09", aligned: "\u5B9F\u8DDD\u96E2\uFF08\u624B\u52D5\uFF09", diameter: "\u76F4\u5F84\uFF08\u624B\u52D5\uFF09", radius: "\u534A\u5F84\uFF08\u624B\u52D5\uFF09" }, e.kind);
       if (linearDim()) html += choices("dimSource", "\u5BFE\u8C61\u306E\u6307\u5B9A", { line: "\u7DDA\u5206\u30FB\u8FBA\u3092\u9078\u629E", points: "2\u70B9\u3092\u6307\u5B9A" }, e.source);
     }
-    if(!editing&&pointDimension47)html=choices("dimKind","2点寸法",{auto:"自動（水平・垂直・実距離）",horizontal:"水平",vertical:"垂直",aligned:"実距離"},e.kind);
+    if(!editing&&pointDimensionMode)html=choices("dimKind","2点寸法",{auto:"自動（水平・垂直・実距離）",horizontal:"水平",vertical:"垂直",aligned:"実距離"},e.kind);
     if (!editing) html += choices("dimPaper", "\u5BF8\u6CD5\u30B5\u30A4\u30BA", { on: "\u7E2E\u5C3A\u306B\u5408\u308F\u305B\u308B\uFF08\u7D19\u9762mm\uFF09", off: "\u56F3\u9762\u306E\u5B9F\u5BF8mm" }, e.paperSized ? "on" : "off");
     if (!editing) html += choices("dimStack", "\u6BB5\u306E\u7B49\u9593\u9694\u914D\u7F6E", { off: "\u30AA\u30D5\uFF1A\u81EA\u7531\u914D\u7F6E", on: "\u30AA\u30F3\uFF1A\u6BB5\u9593\u9694\u306B\u305D\u308D\u3048\u308B" }, e.stackOn ? "on" : "off") + field("stackSpacing", e.paperSized ? "\u6BB5\u9593\u9694\uFF08\u7D19\u9762mm\uFF09" : "\u6BB5\u9593\u9694 (mm)", e.spacing);
     if (!editing) html += '<p id="dim-preview-kind" class="wide measured" role="status"></p>';
@@ -29,7 +29,7 @@
     return dimState.refs.length === (roundDimension() ? 1 : 2);
   }
   function dimensionInstruction() {
-    if(pointDimension47)return dimensionReady()?"寸法の位置をクリック。Tabで水平・垂直・実距離を切り替え。":dimState.refs.length?"2点目を指定してください（端点を優先）":"1点目を指定してください（端点を優先）";
+    if(pointDimensionMode)return dimensionReady()?"寸法の位置をクリック。Tabで水平・垂直・実距離を切り替え。":dimState.refs.length?"2点目を指定してください（端点を優先）":"1点目を指定してください（端点を優先）";
     if (dimState.refs[0]?.kind === "edge") return "\u7F6E\u304F\u5074\u3067\u89D2\u5EA6\u3092\u9078\u3073\u3001\u30AF\u30EA\u30C3\u30AF\u3067\u78BA\u5B9A\u3002";
     if (dimState.smartEdge) return "\u5BF8\u6CD5\u3092\u914D\u7F6E\u3001\u307E\u305F\u306F\u5225\u306E\u7DDA\u5206\u3092\u9078\u3093\u3067\u89D2\u5EA6\u5BF8\u6CD5\u3078\u3002";
     if (dimensionReady()) return dimDefaults.kind === "auto" ? "\u914D\u7F6E\u4F4D\u7F6E\u3067\u7A2E\u985E\u3092\u81EA\u52D5\u5224\u5B9A\u3002Tab\u3067\u5019\u88DC\u3092\u5207\u308A\u66FF\u3048\u3001\u30AF\u30EA\u30C3\u30AF\u3067\u78BA\u5B9A\u3002" : "\u30D7\u30EC\u30D3\u30E5\u30FC\u3092\u78BA\u8A8D\u3057\u3001\u5BF8\u6CD5\u7DDA\u30FB\u6587\u5B57\u3092\u914D\u7F6E\u3059\u308B\u4F4D\u7F6E\u3092\u30AF\u30EA\u30C3\u30AF\u3002";
@@ -70,13 +70,13 @@
     status(dimState.override ? "\u5BF8\u6CD5\u306E\u7A2E\u985E\u3092\u56FA\u5B9A\uFF1A" + dimNames[dimState.override] + "\uFF08Tab\u3067\u5207\u66FF\uFF09" : "\u30AB\u30FC\u30BD\u30EB\u4F4D\u7F6E\u306B\u3088\u308B\u81EA\u52D5\u5224\u5B9A\u306B\u623B\u3057\u307E\u3057\u305F");
   }
   function autoRoundTarget(p) {
-    if(pointDimension47)return null;
+    if(pointDimensionMode)return null;
     if (tool !== "dimension" || dimDefaults.kind !== "auto" || dimState.refs.length) return null;
     const id = pick(p, (e2) => e2.type === "circle" || e2.type === "arc"), e = drawing.entities.find((e2) => e2.id === id);
     return e && hit(e, p) < distance(e, p) ? e : null;
   }
   function syncDimensionSettings(v) {
-    if(pointDimension47)v={...v,dimKind:["horizontal","vertical","aligned"].includes(v.dimKind)?v.dimKind:"auto",dimSource:"points"};
+    if(pointDimensionMode)v={...v,dimKind:["horizontal","vertical","aligned"].includes(v.dimKind)?v.dimKind:"auto",dimSource:"points"};
     const stackOn = v.dimStack === void 0 ? dimDefaults.stackOn : v.dimStack === "on", spacing = v.stackSpacing === void 0 ? dimDefaults.spacing : v.stackSpacing;
     if (!Number.isFinite(spacing) || spacing <= 0 || spacing > 1e7) throw Error("\u6BB5\u9593\u9694\u306F0\u3088\u308A\u5927\u304D\u3044\u6570\u5024\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     const kind = v.dimKind || dimDefaults.kind, source = v.dimSource || dimDefaults.source;
@@ -136,7 +136,7 @@
   }
   function dimensionClick(p) {
     syncDimensionSettings(readForm());
-    const second = !pointDimension47 && dimDefaults.kind === "auto" && secondSmartEdge(p);
+    const second = !pointDimensionMode && dimDefaults.kind === "auto" && secondSmartEdge(p);
     if (second) {
       chooseSmartAngle(second);
       return;
@@ -151,7 +151,7 @@
       update();
       return;
     }
-    const smartEdge = !pointDimension47 && dimDefaults.kind === "auto" && !dimState.refs.length && !aidResult?.ref ? pickEdge(p) : null;
+    const smartEdge = !pointDimensionMode && dimDefaults.kind === "auto" && !dimState.refs.length && !aidResult?.ref ? pickEdge(p) : null;
     const roundTarget = autoRoundTarget(p);
     if (roundTarget) {
       dimState.refs = [{ kind: "circle", entityId: roundTarget.id }];
@@ -283,7 +283,7 @@
     ctx.restore();
   }
   function interactionPoint(p) {
-    if(tool==="dimension"&&pointDimension47&&!dimensionReady())return pointDimensionSnap47(p);
+    if(tool==="dimension"&&pointDimensionMode&&!dimensionReady())return pointDimensionSnap(p);
     if (["chamfer", "fillet", "hatch"].includes(tool)) {
       clearAid();
       return p;

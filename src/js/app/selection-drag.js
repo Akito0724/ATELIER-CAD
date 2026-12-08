@@ -39,7 +39,7 @@
     draw();
   }
   function finishSelectionDrag(pixel) {
-    moveSelectionDrag(pixel);snapOnce42=null;
+    moveSelectionDrag(pixel);snapOnce=null;
     const st = selectionDrag;
     selectionDrag = null;
     try {

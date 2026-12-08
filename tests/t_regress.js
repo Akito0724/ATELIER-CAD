@@ -3,7 +3,7 @@ const {openApp,fixture}=require('./helpers');const fs=require('fs');
 async function run(which){
  const {b,p,errs,save,cmd}=await openApp({which});
  await p.setInputFiles('#file',fixture('ops.atelier')); await p.waitForTimeout(700);
- await p.addStyleTag({content:'#command43,#command43 *{pointer-events:none!important}'});
+ await p.addStyleTag({content:'#command-bar,#command-bar *,#command43,#command43 *{pointer-events:none!important}'});
  // calibrate world->screen from the coordinate readout
  const read=async(x,y)=>{await p.mouse.move(x,y);await p.waitForTimeout(30);const t=await p.textContent('#coords');const m=t.match(/X ([-\d.]+)\s+Y ([-\d.]+)/);return {x:+m[1],y:+m[2]};};
  await cmd('ZZZ'); await p.keyboard.press('Escape');  // no-op, keeps select tool

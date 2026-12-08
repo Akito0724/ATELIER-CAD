@@ -1,5 +1,5 @@
   // .sites-checkout/dist/affine.mjs
-  function affineSelection040(es, selection, base, { angle: angle2 = 0, factor = 1, copy = false, scaleText = false } = {}) {
+  function affineSelectionBase(es, selection, base, { angle: angle2 = 0, factor = 1, copy = false, scaleText = false } = {}) {
     if (!base || ![base.x, base.y, angle2, factor].every(Number.isFinite) || factor <= 0 || factor > 1e6) throw Error("\u57FA\u6E96\u70B9\u30FB\u89D2\u5EA6\u30FB\u6B63\u306E\u500D\u7387\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
     const ids = blockSelection(es, selection);
     if (!ids.size) throw Error("\u5148\u306B\u5BFE\u8C61\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002");

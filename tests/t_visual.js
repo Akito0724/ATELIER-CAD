@@ -3,17 +3,14 @@
 const {openApp}=require('./helpers');const fs=require('fs');
 const STATES=[
  ['start',async p=>{}],
- ['sample',async p=>{await p.evaluate(()=>window.openSamples56());await p.click('[data-sample="1"]');await p.waitForTimeout(600);await p.click('#toolbar60 [data-tool="circle"]');await p.mouse.move(700,500);await p.waitForTimeout(150);}],
- ['export',async p=>{await p.click('#export60');}],
- ['settings',async p=>{await p.click('#settings60');}],
- ['flyout',async p=>{await (await p.$$('#toolbar60 .tb60-more'))[2].click();}],
+ ['sample',async p=>{await p.evaluate(()=>(window.openSamples||window.openSamples56)());await p.click('[data-sample="1"]');await p.waitForTimeout(600);await p.click('#app-toolbar [data-tool="circle"], #toolbar60 [data-tool="circle"]');await p.mouse.move(700,500);await p.waitForTimeout(150);}],
+ ['export',async p=>{await p.click('#export-button, #export60');}],
+ ['settings',async p=>{await p.click('#settings-button, #settings60');}],
+ ['flyout',async p=>{await (await p.$$('#app-toolbar .tb-more, #toolbar60 .tb60-more'))[2].click();}],
  ['layers',async p=>{await p.click('#insp-tab-layers');}],
  ['palette',async p=>{await p.keyboard.press('Control+k');await p.keyboard.type('すんぽう');}],
  ['narrow',async p=>{await p.setViewportSize({width:1100,height:760});}],
 ];
-(async()=>{
- const {PNG}=require('/home/claude/.npm-global/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/pngjs')||{};
-})().catch(()=>{});
 (async()=>{
  const sharp=require('/home/claude/.npm-global/lib/node_modules/sharp');
  const results=[];

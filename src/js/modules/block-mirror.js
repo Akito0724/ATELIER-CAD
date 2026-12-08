@@ -1,5 +1,5 @@
   // .sites-checkout/dist/block-mirror.mjs
-  function reflectBlockSet040(es, src, a, b) {
+  function reflectBlockSetBase(es, src, a, b) {
     const dx = b.x - a.x, dy = b.y - a.y, ll = dx * dx + dy * dy, theta = Math.atan2(dy, dx);
     const fn = (p) => {
       const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / ll;

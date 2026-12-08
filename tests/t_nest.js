@@ -26,7 +26,7 @@ function check(res,parts,label){
 }
 (async()=>{
  const {b,p,errs}=await openApp();
- const run=(parts,stock,opt)=>p.evaluate(([a,s,o])=>window.nest59(a,s,o),[parts,stock,opt]);
+ const run=(parts,stock,opt)=>p.evaluate(([a,s,o])=>window.nestParts(a,s,o),[parts,stock,opt]);
  // a small cabinet
  const cab=[{name:'側板',w:300,h:900,qty:2,rot:false},{name:'天板・地板',w:300,h:600,qty:2,rot:true},{name:'棚板',w:280,h:560,qty:3,rot:true},{name:'背板',w:600,h:900,qty:1,rot:false}];
  for(const k of [0,2,3]){const r=await run(cab,{w:910,h:1820},{kerf:k,trim:5});const c=check(r,cab,'cab k'+k);console.log(`本棚 刃厚${k}mm: 板${c.boards}枚 使用率${Math.round(c.yield*100)}% (面積からの下限 ${c.lb}枚)`);}

@@ -168,7 +168,7 @@
   function draw() {
     ctx.clearRect(0, 0, w, h);
     paintPaper();
-    if(grid48!==false){
+    if(gridToggle!==false){
     let step = Number($("spacing").value);
     while (step * view.s < 20) step *= 5;
     while (step * view.s > 150) step /= 5;

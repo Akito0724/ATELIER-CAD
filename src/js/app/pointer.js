@@ -3,7 +3,7 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
   function clickWorld(p, add2 = false) {
-    try {if(quickDraw)return;if(tool==="hole56"){holeClick59(p);return;}if(assemblyClick42(p)){snapOnce42=null;return;}snapOnce42=null;
+    try {if(quickDraw)return;if(tool==="hole-tool"){holeClick(p);return;}if(assemblyClick(p)){snapOnce=null;return;}snapOnce=null;
       if (pasteState) {
         finishPaste(p);
         return;

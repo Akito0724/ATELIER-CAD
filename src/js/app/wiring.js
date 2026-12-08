@@ -111,10 +111,10 @@
   };
   $("about-open").onclick = () => $("about-dialog").showModal();
   if (window.atelierDesktop?.diagnostics) {
-    $("diag-logs58").hidden = false;
-    $("diag-compat58").hidden = false;
-    $("diag-logs58").onclick = () => window.atelierDesktop.diagnostics.openLogs();
-    $("diag-compat58").onclick = () => {
+    $("diag-logs").hidden = false;
+    $("diag-compat").hidden = false;
+    $("diag-logs").onclick = () => window.atelierDesktop.diagnostics.openLogs();
+    $("diag-compat").onclick = () => {
       if (confirm("GPUを使わずにATELIER CADを再起動します。\n表示が崩れる・起動が不安定なときに使います。保存していない図面がある場合は、終了前に確認が出ます。")) window.atelierDesktop.diagnostics.restartCompatible();
     };
   }

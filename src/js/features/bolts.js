@@ -2,19 +2,19 @@
 // Values: hexagon bolt JIS B 1180 (s, k, b for l<=125); hexagon socket head cap screw JIS B 1176 (dk, k, s, b);
 // cross recessed pan head ISO 7045 / JIS B 1111 (dk, k); a domestic pan-head variant (MISUMI catalogue A/E);
 // cross recessed countersunk ISO 7046 / JIS B 1111 (dk, k). Coarse pitches. Drawn per JIS simplified representation.
-var PITCH60={'M2':0.4,'M2.5':0.45,'M3':0.5,'M4':0.7,'M5':0.8,'M6':1,'M8':1.25,'M10':1.5,'M12':1.75};
-var BOLTS60={
+var PITCH={'M2':0.4,'M2.5':0.45,'M3':0.5,'M4':0.7,'M5':0.8,'M6':1,'M8':1.25,'M10':1.5,'M12':1.75};
+var BOLTS={
  hex:{name:'六角ボルト',std:'JIS B 1180（ISO 4014・4017）',head:'hex',sizes:{M3:{s:5.5,k:2,b:12},M4:{s:7,k:2.8,b:14},M5:{s:8,k:3.5,b:16},M6:{s:10,k:4,b:18},M8:{s:13,k:5.3,b:22},M10:{s:16,k:6.4,b:26},M12:{s:18,k:7.5,b:30}}},
  socket:{name:'六角穴付きボルト',std:'JIS B 1176（ISO 4762）',head:'socket',sizes:{M3:{dk:5.5,k:3,s:2.5,b:18},M4:{dk:7,k:4,s:3,b:20},M5:{dk:8.5,k:5,s:4,b:22},M6:{dk:10,k:6,s:5,b:24},M8:{dk:13,k:8,s:6,b:28},M10:{dk:16,k:10,s:8,b:32},M12:{dk:18,k:12,s:10,b:36}}},
  pan:{name:'十字穴付きなべ小ねじ',std:'JIS B 1111（ISO 7045）',head:'pan',sizes:{M2:{dk:4,k:1.6},'M2.5':{dk:5,k:2.1},M3:{dk:5.6,k:2.4},M4:{dk:8,k:3.1},M5:{dk:9.5,k:3.7},M6:{dk:12,k:4.6},M8:{dk:16,k:6}}},
  panjp:{name:'十字穴付きなべ小ねじ',std:'国内流通品の寸法（ミスミ掲載値）',label:'十字穴付きなべ小ねじ（国内流通品の寸法）',head:'pan',sizes:{M2:{dk:3.5,k:1.3},'M2.5':{dk:4.5,k:1.7},M3:{dk:5.5,k:2},M4:{dk:7,k:2.6},M5:{dk:9,k:3.3},M6:{dk:10.5,k:3.9}}},
  csk:{name:'十字穴付き皿小ねじ',std:'JIS B 1111（ISO 7046）',head:'csk',sizes:{M2:{dk:3.8,k:1.2},'M2.5':{dk:4.7,k:1.5},M3:{dk:5.5,k:1.65},M4:{dk:8.4,k:2.7},M5:{dk:9.3,k:2.7},M6:{dk:11.3,k:3.3},M8:{dk:15.8,k:4.65}}}};
-var BOLT_LENGTHS60=[3,4,5,6,8,10,12,14,16,18,20,22,25,28,30,35,40,45,50,55,60,65,70,75,80,90,100,110,120];
+var BOLT_LENGTHS=[3,4,5,6,8,10,12,14,16,18,20,22,25,28,30,35,40,45,50,55,60,65,70,75,80,90,100,110,120];
 // Returns entities in local coordinates: axis on y=0, tip toward +x, origin = bearing face centre
 // (countersunk: top of the head). Shapes are {t:'line'|'arc'|'circle', ..., w:'thin'|'center'|undefined}.
-function boltShapes60(kind,size,len,view){
- const B=BOLTS60[kind],D=B?.sizes[size];if(!D)throw Error('この種類にない呼びです');
- const d=Number(size.slice(1)),P=PITCH60[size],d1=d-1.0825*P,c=(d-d1)/2,l=Number(len);
+function boltShapes(kind,size,len,view){
+ const B=BOLTS[kind],D=B?.sizes[size];if(!D)throw Error('この種類にない呼びです');
+ const d=Number(size.slice(1)),P=PITCH[size],d1=d-1.0825*P,c=(d-d1)/2,l=Number(len);
  const csk=B.head==='csk',minL=csk?D.k+c+0.5:c+0.5;
  if(!(l>=minL&&l<=300))throw Error(`長さは ${Math.ceil(minL)}〜300 mm で指定してください`);
  const out=[],L=(x1,y1,x2,y2,w)=>out.push({t:'line',x1,y1,x2,y2,w}),A=(x,y,r,a0,sw)=>out.push({t:'arc',x,y,r,start:a0,sweep:sw}),C=(x,y,r,w)=>out.push({t:'circle',x,y,r,w});
@@ -42,8 +42,8 @@ function boltShapes60(kind,size,len,view){
  }
  return {shapes:out,info,B,D,l};
 }
-function boltEntities60(p,spec){
- const g=boltShapes60(spec.kind,spec.size,spec.len,spec.view);
+function boltEntities(p,spec){
+ const g=boltShapes(spec.kind,spec.size,spec.len,spec.view);
  const rot={right:0,up:Math.PI/2,left:Math.PI,down:-Math.PI/2}[spec.dir||'down'],cs=Math.cos(rot),sn=Math.sin(rot);
  const T=(x,y)=>({x:p.x+x*cs-y*sn,y:p.y+x*sn+y*cs}),rd=v=>Math.round(v*1e9)/1e9;
  const es=g.shapes.map(sh=>{
@@ -55,10 +55,10 @@ function boltEntities60(p,spec){
  });
  return {es,g};
 }
-function boltName60(spec){const B=BOLTS60[spec.kind];return `${B.label||B.name} ${spec.size}×${spec.len}${spec.view==='top'?'（頭部）':''}`;}
-function placeBolt60(p,spec){
- const {es,g}=boltEntities60(p,spec),name=boltName60(spec);
- if(spec.note){const s=drawing.paper?.scale||1,off=g.info.R+2/s;es.push({id:crypto.randomUUID(),type:'text',text:`${spec.size}×${spec.len} ${BOLTS60[spec.kind].name}`,height:2.5/s,rotation:0,x:p.x+off,y:p.y+off});}
+function boltName(spec){const B=BOLTS[spec.kind];return `${B.label||B.name} ${spec.size}×${spec.len}${spec.view==='top'?'（頭部）':''}`;}
+function placeBolt(p,spec){
+ const {es,g}=boltEntities(p,spec),name=boltName(spec);
+ if(spec.note){const s=drawing.paper?.scale||1,off=g.info.R+2/s;es.push({id:crypto.randomUUID(),type:'text',text:`${spec.size}×${spec.len} ${BOLTS[spec.kind].name}`,height:2.5/s,rotation:0,x:p.x+off,y:p.y+off});}
  // Reuse an identical definition so repeated bolts share one block; otherwise register a new one.
  // The parts list groups by block name, so the same bolt in other orientations still counts together.
  // Compare geometry only: ignore ids and field order, and treat numbers within 1e-6 mm as equal.

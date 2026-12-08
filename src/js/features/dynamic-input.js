@@ -1,9 +1,9 @@
   // Dynamic input must register its capture listener before the command line, which claims letter keys.
-  installDynamicInput56();
-  installCommands43();
-  function installDynamicInput56(){
+  installDynamicInput();
+  installCommands();
+  function installDynamicInput(){
     const form=$('dyn-input'),input=$('dyn-value'),preview=$('dyn-preview'),hint=$('dyn-hint');
-    const POINT_TOOLS=['line','centerline','rect','circle','polyline','spline','arc','point','ellipse','polygon','hole56'];
+    const POINT_TOOLS=['line','centerline','rect','circle','polyline','spline','arc','point','ellipse','polygon','hole-tool'];
     let open=false,target=null,savedPointer=null;
     const half=(t)=>t.replace(/[０-９＠＃，．－＜ｒＲ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/、/g,',').replace(/\s+/g,'');
     const num=(t)=>{if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t))throw Error('数値として読めません：'+t);const v=Number(t);if(!Number.isFinite(v)||Math.abs(v)>1e7)throw Error('数値が範囲外です');return v;};
@@ -64,5 +64,5 @@
       if(!radiusKey&&!/^[0-9.\-@#]$/.test(k))return;
       e.preventDefault();e.stopImmediatePropagation();show(radiusKey?'R':k);
     },true);
-    window.atelierDynamicInput56={parse:(t)=>{const r=parse(t);return {x:r.x,y:r.y};},isOpen:()=>open};
+    window.atelierDynamicInput={parse:(t)=>{const r=parse(t);return {x:r.x,y:r.y};},isOpen:()=>open};
   }

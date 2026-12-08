@@ -357,7 +357,7 @@
       ctx.restore();
     }
   }
-  function beginVertexDrag040(p, pointerId) {
+  function beginVertexDragBase(p, pointerId) {
     if (tool !== "select" || selected.size !== 1) return false;
     const e = drawing.entities.find((e2) => selected.has(e2.id));
     if (!e?.vertices || e.block) return false;
@@ -373,13 +373,13 @@
       return true;
     }
   }
-  function moveVertexDrag040(p) {
+  function moveVertexDragBase(p) {
     if (!vertexDrag) return;
     const q = snapped(world(p));
     vertexDrag.preview = { ...vertexDrag.original, vertices: vertexDrag.original.vertices.map((v, i) => i === vertexDrag.index ? q : v) };
     draw();
   }
-  function finishVertexDrag040(p) {
+  function finishVertexDragBase(p) {
     if (!vertexDrag) return;
     moveVertexDrag(p);
     const state = vertexDrag;

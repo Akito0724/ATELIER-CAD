@@ -1,4 +1,4 @@
-function offsetPolyline47(e,d,side){
+function offsetPolyline(e,d,side){
   const tol=1e-8; let vs=e.vertices.map(p=>({...p}));
   if(vs.length>2&&distance(vs[0],vs.at(-1))<tol)vs.pop();
   vs=vs.filter((p,i)=>!i||distance(p,vs[i-1])>tol);
@@ -19,8 +19,8 @@ function offsetPolyline47(e,d,side){
   if(closed&&(area(out)*area(vs)<=0||(inward&&out.some(p=>!inside(p)))))throw Error('内側の距離が大きすぎます');
   return {...e,id:crypto.randomUUID(),vertices:out,closed,appearance:{...e.appearance},userLayer:e.userLayer||'standard'};
 }
-var pointDimension47=false;
-function pointDimensionSnap47(p){
+var pointDimensionMode=false;
+function pointDimensionSnap(p){
  const candidates=aidAnchors(sceneEntities().filter(isGeometry),drawing.entities).filter(a=>a.kind==='endpoint'&&distance(a.point,p)<=10/view.s).sort((a,b)=>distance(a.point,p)-distance(b.point,p));
  if(candidates.length){const a=candidates[0];aidResult={...a,label:'端点'};snapPoint=a.point;return {...a.point};}
  return snapped(p);
