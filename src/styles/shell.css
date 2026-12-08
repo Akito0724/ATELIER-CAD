@@ -211,3 +211,58 @@
 @media(max-width:1660px){.app-shell #app-toolbar .tb-label{display:none}.app-shell #app-toolbar{height:54px}.app-shell .tb-btn{min-width:34px;height:34px;padding:0 3px}.app-shell .tb-group{padding-top:3px}.app-shell .tb-side{height:36px;min-width:48px;font-size:10px}.app-shell .tb-side svg{width:16px;height:16px}}
 @media(max-width:1300px){.app-shell .tb-btn{min-width:30px;padding:0 2px}.app-shell .tb-group{padding:3px 3px 0}.app-shell .tb-side span{display:none}.app-shell .tb-side{min-width:34px}}
 @media(max-width:1100px){.app-shell .tb-btn{min-width:28px;padding:0 1px}.app-shell .tb-group{padding:3px 2px 0}.app-shell .tb-name{font-size:10px}}
+/* ---- help ---- */
+.app-shell #help-dialog{width:min(1040px,94vw);height:min(760px,88vh);max-height:none;padding:0;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);overflow:hidden}
+.app-shell #help-dialog[open]{display:flex;flex-direction:column}
+.app-shell #help-dialog::backdrop{background:var(--scrim)}
+.app-shell .help-head{display:flex;align-items:center;justify-content:space-between;height:auto;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--chrome)}
+.app-shell .help-head strong{font-size:15px}
+.app-shell .help-layout{flex:1;display:flex;min-height:0;gap:0}
+.app-shell .help-side{width:250px;flex:none;display:flex;flex-direction:column;gap:10px;padding:14px;border-right:1px solid var(--border);background:var(--chrome);overflow:auto}
+.app-shell #help-search{width:100%;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--field);color:var(--text);font-size:13px}
+.app-shell #help-nav{display:flex;flex-direction:column;gap:1px}
+.app-shell .help-nav-group{margin:12px 8px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.app-shell .help-nav-group:first-child{margin-top:2px}
+.app-shell #help-nav button{display:block;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--text);font-size:13px;white-space:normal;margin:0}
+.app-shell #help-nav button:hover{background:var(--hover)}
+.app-shell #help-nav button[aria-current=true]{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.app-shell #help-nav [hidden]{display:none}
+.app-shell .help-content{flex:1;min-width:0;overflow:auto;padding:22px 30px 30px}
+.app-shell .help-content article{border:0;padding:0;font-size:14px;line-height:1.85;max-width:720px}
+.app-shell .help-content article[hidden]{display:none}
+.app-shell .help-content h3{font-size:20px;margin:0 0 12px;line-height:1.4}
+.app-shell .help-content h4{font-size:14px;margin:20px 0 8px}
+.app-shell .help-lead{color:var(--text);margin:0 0 14px}
+.app-shell .help-muted{color:var(--muted);font-size:13px}
+.app-shell .help-steps{margin:0 0 14px;padding:0;list-style:none;counter-reset:step}
+.app-shell .help-steps li{position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--border);counter-increment:step}
+.app-shell .help-steps li::before{content:counter(step);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-weight:700;font-size:13px;display:grid;place-items:center;line-height:1}
+.app-shell .help-list{margin:0 0 14px;padding-left:1.2em}
+.app-shell .help-list li{margin:6px 0}
+.app-shell .help-tip{margin:14px 0;padding:12px 14px;border-radius:10px;background:var(--field);border-left:3px solid var(--accent);font-size:13.5px}
+.app-shell .help-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.app-shell .help-actions button{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent-text);font-size:13px;font-weight:600}
+.app-shell .help-actions button:hover{background:var(--accent-soft)}
+.app-shell .help-content kbd{display:inline-block;min-width:1.6em;padding:0 5px;margin:0 1px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:5px;background:var(--panel);font:12px Consolas,'Cascadia Mono',monospace;line-height:1.6;text-align:center;color:var(--text)}
+.app-shell .help-content code{font:12.5px Consolas,'Cascadia Mono',monospace;padding:1px 5px;border-radius:4px;background:var(--field)}
+.app-shell .help-key{display:inline-block;padding:0 5px;border:1px solid var(--border);border-radius:4px;font-size:12px;line-height:1.4}
+.app-shell .help-table{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:13px}
+.app-shell .help-table th,.app-shell .help-table td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.app-shell .help-table th{color:var(--muted);font-weight:600;font-size:12px}
+.app-shell .help-faq dt{font-weight:700;margin-top:14px}
+.app-shell .help-faq dd{margin:4px 0 0;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.app-shell .help-figure{display:block;width:100%;max-width:640px;height:auto;max-height:none;margin:4px 0 16px;font-size:12px}
+.app-shell .help-figure text{fill:var(--text)}
+.app-shell .help-figure .hf-frame{fill:var(--bg);stroke:var(--border2)}
+.app-shell .help-figure .hf-bar{fill:var(--chrome);stroke:var(--border)}
+.app-shell .help-figure .hf-bar2{fill:var(--panel);stroke:var(--border)}
+.app-shell .help-figure .hf-canvas{fill:var(--bg);stroke:var(--border)}
+.app-shell .help-figure .hf-window{fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:var(--accent)}
+.app-shell .help-figure .hf-crossing{fill:color-mix(in srgb,var(--warning) 12%,transparent);stroke:var(--warning);stroke-dasharray:5 4}
+.app-shell .help-figure .hf-shape{fill:none;stroke:var(--text);stroke-width:3}
+@media(max-width:800px){.app-shell .help-side{width:180px}.app-shell .help-content{padding:16px}}
+.app-shell #help-dialog .help-head{height:auto!important;min-height:0!important;padding:14px 18px!important;margin:0!important;border:0;border-bottom:1px solid var(--border)!important;background:var(--chrome)!important;flex-wrap:nowrap!important}
+.app-shell #help-dialog .help-head button{height:30px;padding:0 14px;border-radius:8px}
+.app-shell #help-dialog .help-side{overflow:hidden}
+.app-shell #help-dialog #help-nav{flex:1;min-height:0;overflow:auto;margin:0 -6px;padding:0 6px}
+.app-shell #help-dialog #help-search{height:34px!important;min-height:34px;padding:0 10px!important;flex:none;box-sizing:border-box}

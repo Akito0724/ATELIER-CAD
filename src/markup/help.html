@@ -1,0 +1,311 @@
+<!-- Help (歯車 → ヘルプ). Each <article> is one page; data-group puts it under a heading in the list,
+     data-run on a button opens that tool ("tool:<name>") or clicks that button ("#id"). -->
+<dialog id="help-dialog" aria-labelledby="help-title">
+<header class="help-head"><strong id="help-title">ATELIER CAD ヘルプ</strong><button id="help-close" type="button" aria-label="ヘルプを閉じる">閉じる</button></header>
+<div class="help-layout">
+<aside class="help-side"><input id="help-search" type="search" placeholder="知りたいことを入力（例：印刷、穴、寸法）" aria-label="ヘルプを検索" autocomplete="off"><nav id="help-nav" aria-label="ヘルプの目次"></nav></aside>
+<div class="help-content" id="help-content">
+
+<article data-group="はじめに" id="help-start">
+<h3>はじめての方へ</h3>
+<p class="help-lead">ATELIER CAD は、工作や DIY の図面を mm 単位で描くための 2D CAD です。描いた図面は実寸で印刷したり、レーザー加工機用の SVG や、ほかの CAD で開ける DXF に書き出したりできます。</p>
+<h4>まずは5分で1枚描いてみましょう</h4>
+<ol class="help-steps">
+<li><b>線を引く</b>　ツールバーの「線分」を押し、図面上で始点と終点をクリックします。2点目の前に <kbd>1</kbd><kbd>0</kbd><kbd>0</kbd> と打って <kbd>Enter</kbd> を押すと、長さ 100mm の線になります。</li>
+<li><b>寸法を入れる</b>　「寸法」を押し、線をクリックしてから寸法を置きたい位置をクリックします。</li>
+<li><b>保存する</b>　<kbd>Ctrl</kbd>+<kbd>S</kbd>（またはファイル → 保存）で、あとから編集できる図面ファイル（.atelier）に保存します。</li>
+<li><b>印刷する</b>　右上の「書き出す」→「印刷・PDF」。縮尺 1:1・印刷倍率 100% で印刷すれば、紙の上でも 100mm になります。</li>
+</ol>
+<div class="help-actions"><button type="button" data-run="#guide-open">はじめてガイドを開く</button><button type="button" data-run="#samples-open">サンプル図面を見る</button></div>
+<div class="help-tip"><b>困ったら</b>　操作をやめたいときは <kbd>Esc</kbd>、間違えたら <kbd>Ctrl</kbd>+<kbd>Z</kbd>。ボタンの場所がわからないときは <kbd>Ctrl</kbd>+<kbd>K</kbd> で機能名を検索できます（ひらがなでも見つかります）。</div>
+</article>
+
+<article data-group="はじめに" id="help-screen">
+<h3>画面の見かた</h3>
+<svg class="help-figure" viewBox="0 0 560 250" role="img" aria-label="画面の構成図">
+<rect x="1" y="1" width="558" height="248" rx="8" class="hf-frame"/>
+<rect x="1" y="1" width="558" height="26" rx="8" class="hf-bar"/><text x="12" y="18">① ファイル・図面タブ・検索・書き出す・設定</text>
+<rect x="1" y="27" width="558" height="34" class="hf-bar2"/><text x="12" y="49">② ツールバー（作図・寸法・編集・補助線・部品）</text>
+<rect x="1" y="61" width="558" height="22" class="hf-bar"/><text x="12" y="76">③ 使用中のツールの説明・作成先レイヤー・色・線種</text>
+<rect x="1" y="83" width="430" height="140" class="hf-canvas"/><text x="150" y="157">④ 図面（作図エリア）</text>
+<rect x="431" y="83" width="128" height="140" class="hf-bar2"/><text x="440" y="110">⑤ プロパティ</text><text x="440" y="128">レイヤー</text><text x="440" y="146">ブロック・部品表</text>
+<rect x="1" y="223" width="558" height="26" rx="8" class="hf-bar"/><text x="12" y="240">⑥ スナップ・座標・用紙・表示倍率</text>
+</svg>
+<ul class="help-list">
+<li><b>① 上段</b>　図面の新規・開く・保存は「ファイル」。印刷や SVG・DXF・PNG・板取り図は右上の「書き出す」。歯車からテーマ（ライト／ダーク）、UI の大きさ、ヘルプを開けます。</li>
+<li><b>② ツールバー</b>　よく使うツールが並びます。グループ名の横の <span class="help-key">⌄</span> を押すと、楕円・面取り・パターンなどほかのツールが出ます。右端の「すべての機能」は機能検索です。</li>
+<li><b>③ 説明の段</b>　いまのツールで次に何をすればよいかが表示されます。迷ったらここを見てください。</li>
+<li><b>④ 図面</b>　ホイールで拡大・縮小、ホイールを押したままドラッグ（または <kbd>Space</kbd>+ドラッグ）で移動、ホイールのダブルクリックか <kbd>F</kbd> で全体表示。</li>
+<li><b>⑤ 右側</b>　選んだ図形の寸法や位置を数値で直せます。タブでレイヤー・ブロック・部品表に切り替えます。</li>
+<li><b>⑥ 下段</b>　端点・中点などへの吸着（スナップ）のオン／オフ、カーソルの座標、用紙サイズと縮尺、表示倍率です。</li>
+</ul>
+</article>
+
+<article data-group="はじめに" id="help-files">
+<h3>保存・開く・自動復元</h3>
+<ul class="help-list">
+<li><b>保存</b>　<kbd>Ctrl</kbd>+<kbd>S</kbd>。ATELIER 形式（.atelier）はレイヤー・ブロック・表題欄などすべてを残せる、このアプリ用の形式です。デスクトップ版では <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> で名前を付けて保存。</li>
+<li><b>開く</b>　ファイル → 図面を開く。ほかの CAD の図面は「DXFを読み込む」で開けます。</li>
+<li><b>図面タブ</b>　複数の図面をタブで切り替えられます。タブをダブルクリック（または <kbd>F2</kbd>）で名前を変更。● は未保存のしるしです。</li>
+<li><b>自動復元</b>　編集中の図面は自動で控えが取られます。保存前に閉じてしまったときは、次の起動時の案内か、歯車 →「自動復元」から取り戻せます。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="#open">図面を開く</button><button type="button" data-run="#backup-open">自動復元を開く</button></div>
+</article>
+
+<article data-group="作図" id="help-draw">
+<h3>線・長方形・円を描く</h3>
+<ol class="help-steps">
+<li>ツールバーで「線分」「長方形」「円」などを選びます。</li>
+<li>図面上をクリックして点を決めます（線分は始点→終点、長方形は対角の2点、円は中心→円周）。</li>
+<li>続けて描けます。終わるときは <kbd>Esc</kbd>。</li>
+</ol>
+<ul class="help-list">
+<li><b>折れ線</b>　クリックを続けてつながった線を描き、<kbd>Enter</kbd> で終了。始点をクリックすると閉じた形に。<kbd>Backspace</kbd> で直前の点を取り消し。</li>
+<li><b>中心線</b>　一点鎖線の線を描きます。穴の中心や対称の軸に。</li>
+<li><b>ハッチング</b>　囲まれた領域の内側をクリックすると斜線で塗ります。</li>
+<li><b>その他</b>　点・楕円・ポリゴン・スプライン・中心マークは「作図」の <span class="help-key">⌄</span> から。</li>
+</ul>
+<div class="help-tip"><b>描いたあとで直す</b>　選択ツールで図形をクリックすると、右側のプロパティで座標や大きさを数値で直せます。</div>
+<div class="help-actions"><button type="button" data-run="tool:line">線分を使う</button><button type="button" data-run="tool:rect">長方形を使う</button><button type="button" data-run="tool:circle">円を使う</button></div>
+</article>
+
+<article data-group="作図" id="help-input">
+<h3>長さ・座標を数値で入力</h3>
+<p class="help-lead">作図中に数字キー（または <kbd>@</kbd> <kbd>#</kbd>）を押すと、カーソルの横に入力欄が開きます。<kbd>Enter</kbd> で確定、<kbd>Esc</kbd> で取り消し。日本語入力がオンでも数字は半角になります。</p>
+<table class="help-table"><thead><tr><th>入力</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>0,0</code></td><td>最初の点を座標 X=0, Y=0 に置く</td></tr>
+<tr><td><code>100</code></td><td>カーソルの方向へ長さ 100mm</td></tr>
+<tr><td><code>30,40</code> または <code>@30,40</code></td><td>前の点から右へ 30、上へ 40</td></tr>
+<tr><td><code>50&lt;30</code></td><td>長さ 50、角度 30°</td></tr>
+<tr><td><code>#120,80</code></td><td>絶対座標 X=120, Y=80</td></tr>
+<tr><td><code>60,40</code>（長方形）</td><td>幅 60 × 高さ 40</td></tr>
+<tr><td><code>20</code> / <code>R10</code>（円）</td><td>直径 20 / 半径 10</td></tr>
+</tbody></table>
+</article>
+
+<article data-group="作図" id="help-snap">
+<h3>スナップと補助線</h3>
+<p class="help-lead">カーソルを図形の端点や中心に近づけると、点が吸い付きます（スナップ）。黄色の記号と名前が吸着先です。</p>
+<ul class="help-list">
+<li><b>オン／オフ</b>　画面下の「端点」「中点」「中心」「交点」などを押して切り替えます。歯車アイコンで細かい設定（垂直・平行・延長線・グリッド間隔など）。</li>
+<li><b>水平・垂直に固定</b>　<kbd>Shift</kbd> を押しながら描くと、水平か垂直にそろいます。</li>
+<li><b>一度だけのスナップ</b>　<kbd>Shift</kbd>+右クリックで、次の1回だけ使うスナップを選べます。</li>
+<li><b>補助線</b>　ツールバー「補助線」の水平・垂直・角度で、作図の目安になる線を引けます。補助線どうしの交点にもスナップでき、印刷やファイル出力には含まれません。「全削除」でまとめて消せます。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="tool:guide-horizontal">水平補助線を使う</button><button type="button" data-run="#snap-more">スナップの詳細設定</button></div>
+</article>
+
+<article data-group="編集" id="help-select">
+<h3>図形の選び方</h3>
+<svg class="help-figure" viewBox="0 0 420 100" role="img" aria-label="範囲選択の向き"><rect x="15" y="15" width="165" height="70" class="hf-window"/><path d="M40 65h80V35" class="hf-shape"/><text x="22" y="97">左→右：完全に囲んだ図形</text><rect x="230" y="15" width="165" height="70" class="hf-crossing"/><path d="M210 60h130V5" class="hf-shape"/><text x="232" y="97">右→左：一部でも触れた図形</text></svg>
+<ul class="help-list">
+<li><b>クリック</b>　図形を1つ選択。<kbd>Shift</kbd>+クリックで追加・解除。</li>
+<li><b>範囲選択</b>　何もない所からドラッグ。左から右は完全に囲んだ図形、右から左は一部でも触れた図形を選びます。</li>
+<li><b>すべて選択</b>　<kbd>Ctrl</kbd>+<kbd>A</kbd>。非表示やロック中のレイヤーの図形は選ばれません。</li>
+<li><b>重なった図形</b>　<kbd>Alt</kbd>+クリックを繰り返すと、重なっている図形を順に選べます。</li>
+<li><b>条件で選ぶ</b>　「編集」の <span class="help-key">⌄</span> →「条件選択」で、種類や色・レイヤーで絞り込めます。</li>
+</ul>
+</article>
+
+<article data-group="編集" id="help-edit">
+<h3>移動・複写・回転・ミラー</h3>
+<ol class="help-steps">
+<li>選択ツールで図形を選びます（移動・複写・回転は、ツールを押してから図形をクリックしても選べます）。</li>
+<li>ツールバーの「移動」「複写」「回転」「ミラー」を押します。</li>
+<li>基準点をクリックし、移動先（回転は角度、ミラーは対称軸の2点）をクリックします。数値入力も使えます。</li>
+</ol>
+<ul class="help-list">
+<li><b>ミラー</b>は先に図形を選んでからツールを押します。</li>
+<li><b>ドラッグで移動</b>　選択ツールのまま図形をドラッグしても動かせます。</li>
+<li><b>コピー＆貼り付け</b>　<kbd>Ctrl</kbd>+<kbd>C</kbd> → <kbd>Ctrl</kbd>+<kbd>V</kbd> で、貼り付け位置をクリック。基準点を決めてコピーするときは <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>。図面タブをまたいでも貼り付けられます。</li>
+<li><b>拡大縮小・ストレッチ・矩形パターン・円形パターン・計測（距離や角度を測る）</b>は「編集」の <span class="help-key">⌄</span> から。</li>
+</ul>
+</article>
+
+<article data-group="編集" id="help-modify">
+<h3>トリム・延長・オフセット・フィレット</h3>
+<ul class="help-list">
+<li><b>トリム</b>　線の「消したい部分」をクリックすると、交わっている線のところで切り取ります。赤いプレビューが消える範囲です。</li>
+<li><b>延長</b>　伸ばしたい端の近くにカーソルを重ね、プレビューを確かめてクリック。次にぶつかる線まで伸びます。</li>
+<li><b>オフセット</b>　距離を入力し、元の図形→作りたい側の順にクリック（元の図形は残ります）。板厚の線や外形の内側の線に便利です。</li>
+<li><b>フィレット</b>　半径を決めて、つながった2辺の「残したい側」を順にクリックすると角を丸めます。<b>面取り</b>は「編集」の <span class="help-key">⌄</span> から。</li>
+<li><b>削除</b>　選んで <kbd>Delete</kbd>。<b>元に戻す</b>は <kbd>Ctrl</kbd>+<kbd>Z</kbd>、<b>やり直し</b>は <kbd>Ctrl</kbd>+<kbd>Y</kbd>。</li>
+<li><b>線属性コピー</b>　「寸法・文字」の <span class="help-key">⌄</span> から。コピー元をクリックしてから、コピー先を順にクリックすると色・線種・線幅がそろいます。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="tool:trim">トリムを使う</button><button type="button" data-run="tool:offset">オフセットを使う</button><button type="button" data-run="tool:fillet">フィレットを使う</button></div>
+</article>
+
+<article data-group="寸法・文字" id="help-dimension">
+<h3>寸法を入れる</h3>
+<ol class="help-steps">
+<li>ツールバーの「寸法」（スマート寸法）を押します。</li>
+<li>点・線・円をクリックすると、長さ・直径などを自動で判断します。2本の線を続けてクリックすると角度の寸法になります。</li>
+<li>寸法を置きたい位置をクリックして確定。</li>
+</ol>
+<ul class="help-list">
+<li><b>向きを変える</b>　置く前に <kbd>Tab</kbd> で水平・垂直・実長を切り替えます。</li>
+<li><b>2点寸法</b>　点と点の距離（穴の中心間など）を測るとき。</li>
+<li><b>連続寸法</b>　同じ高さに寸法を並べるとき（「寸法・文字」の <span class="help-key">⌄</span>）。</li>
+<li><b>直す</b>　置いた寸法は選択して、右側のプロパティで直せます。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="tool:dimension">寸法を使う</button><button type="button" data-run="tool:pointdimension">2点寸法を使う</button></div>
+</article>
+
+<article data-group="寸法・文字" id="help-text">
+<h3>文字・注記</h3>
+<ul class="help-list">
+<li><b>文字</b>　「文字」を押して右側に内容を入力し、置きたい位置をクリック。</li>
+<li><b>注記</b>　矢印付きの引出線で説明を書きます。矢印を付ける図形の上をクリックし、案内に沿って文字の位置と内容を決めます。</li>
+<li><b>バルーン</b>　部品番号の丸を付けます（「寸法・文字」の <span class="help-key">⌄</span>）。番号は部品表と連動します。</li>
+</ul>
+</article>
+
+<article data-group="部品・工作" id="help-holes">
+<h3>穴・部品（ねじ穴・基板の取付穴）</h3>
+<ol class="help-steps">
+<li>ツールバー「部品」の「穴・部品」を押します。</li>
+<li>「ねじ穴」タブで種類（通し穴・タップ下穴・ざぐり穴）とねじの呼び（M3 など）を選びます。</li>
+<li>「クリックで配置する」を押し、穴の中心をクリック。<code>50,30</code> のように座標でも置けます。</li>
+</ol>
+<ul class="help-list">
+<li><b>通し穴の等級</b>　JIS B 1001 の 1〜3 級。迷ったら 2 級（標準）。</li>
+<li><b>基板の取付穴</b>　Raspberry Pi 4/5・Zero、Arduino UNO の取付穴を、基板の左下の角を基準にまとめて配置します。</li>
+<li>中心マークと「φ4.5 キリ」などの指示も自動で書けます。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="tool:hole-tool">穴・部品を開く</button></div>
+</article>
+
+<article data-group="部品・工作" id="help-bolts">
+<h3>ボルト・ねじ</h3>
+<ol class="help-steps">
+<li>ツールバー「部品」の「ボルト」を押します。</li>
+<li>種類（六角ボルト・六角穴付きボルト・なべ小ねじ・皿小ねじ）、呼び、長さ、図の向きを選びます。</li>
+<li>座面（頭の下面）の中心をクリックして配置。皿小ねじは頭の上面の中心です。</li>
+</ol>
+<ul class="help-list">
+<li>長さは座面からねじ先まで、皿小ねじは頭を含む全長です。</li>
+<li>JIS の簡略図示（外径は太線、谷径は細線）で描き、ブロックとして置くので部品表に名前と数が載ります。ねじ部の長さは参考値です。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="#bolt-open">ボルトを開く</button></div>
+</article>
+
+<article data-group="部品・工作" id="help-blocks">
+<h3>ブロックとレイヤー</h3>
+<ul class="help-list">
+<li><b>ブロック</b>　複数の図形を1つの部品としてまとめます。図形を選んで「ブロック作成」→名前→基準点をクリック。「ブロック一覧」から何度でも配置できます。中身を直すときはブロックを選んで「ブロック編集」。</li>
+<li><b>レイヤー</b>　図形を「部品ごと」「用途ごと」に分けて、表示・非表示やロック（触れなくする）を切り替えられます。右側の「レイヤー」タブで管理し、上の段の「作成先レイヤー」でこれから描く図形の行き先を選びます。</li>
+<li><b>色・線種</b>　上の段の「色」「線種」は、ふだんは「レイヤーに従う」のままでOK。選んだ図形だけ変えたいときに使います。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="#block-library">ブロック一覧</button><button type="button" data-run="#toggle-layers">レイヤー</button></div>
+</article>
+
+<article data-group="部品・工作" id="help-bom">
+<h3>部品表とバルーン</h3>
+<ul class="help-list">
+<li>ツールバー「部品」の「部品表」で、図面にあるブロックを名前ごとに数えた一覧が右側に出ます。番号・材質・備考を入力して「情報を保存」。</li>
+<li>「図面に配置」で表を図面に置けます。あとで図面を変えたら「配置済み部品表を更新」。</li>
+<li>普通の図形も、バルーンを付けると部品表に加わります。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="#bom-open">部品表を開く</button></div>
+</article>
+
+<article data-group="書き出し・印刷" id="help-print">
+<h3>実寸で印刷・PDF</h3>
+<ol class="help-steps">
+<li>右上の「書き出す」→「印刷・PDF」（<kbd>Ctrl</kbd>+<kbd>P</kbd>）。</li>
+<li>プレビューを確認して「印刷 / PDFに保存」。</li>
+<li>印刷の設定で、<b>用紙サイズを図面と同じに</b>、<b>倍率 100%</b>（「ページに合わせる」はオフ）、余白なしにします。PDF にしたいときはプリンターで「PDF に保存」を選びます。</li>
+</ol>
+<div class="help-tip"><b>型紙やテンプレートに使うとき</b>　縮尺 1:1 の図面を倍率 100% で印刷すると、紙の上の 100mm が実際の 100mm になります。印刷したら定規で一度確かめてください。</div>
+<div class="help-actions"><button type="button" data-run="#menu-print">印刷・PDFを開く</button></div>
+</article>
+
+<article data-group="書き出し・印刷" id="help-svg">
+<h3>SVG（レーザー加工・カッティング）</h3>
+<ul class="help-list">
+<li>右上の「書き出す」→「SVG」。レーザーカッター・カッティングマシン・CNC のソフトで読み込めます。</li>
+<li><b>実寸（1:1・mm）</b>なら、図面上の 100mm がそのまま 100mm になります。</li>
+<li><b>レイヤーの色</b>を選ぶと、レイヤーごとの色で「切断」と「彫刻」を分けられます。</li>
+<li><b>極細線（0.01mm）</b>は、切断線をヘアラインで指定する機種向けです。</li>
+<li>加工用には「寸法・文字・注記・ハッチングを含める」を外すと、形だけを出力できます。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="#svg-open">SVGを開く</button></div>
+</article>
+
+<article data-group="書き出し・印刷" id="help-dxf">
+<h3>DXF（ほかの CAD とやり取り）</h3>
+<ul class="help-list">
+<li><b>書き出し</b>　右上の「書き出す」→「DXF」。Fusion・Jw_cad など、ほかの CAD で開けます。</li>
+<li><b>読み込み</b>　ファイル →「DXFを読み込む」。色・線種・レイヤーもできるだけ引き継ぎます。</li>
+<li>DXF は図形を交換するための形式です。ブロック編集の状態や表題欄など、このアプリ固有の設定まで残したいときは .atelier で保存してください。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="#menu-dxf">DXFを書き出す</button><button type="button" data-run="#import-dxf">DXFを読み込む</button></div>
+</article>
+
+<article data-group="書き出し・印刷" id="help-png">
+<h3>PNG 画像</h3>
+<ol class="help-steps">
+<li>右上の「書き出す」→「PNG画像」。</li>
+<li>範囲（用紙全体・図形全体・選択した図形）、背景（白・透明）、解像度（150 / 300dpi）を選んで保存。</li>
+</ol>
+<p>用紙全体には表示設定に従って図枠・表題欄が入ります。グリッド・選択色・補助線は含みません。</p>
+<div class="help-actions"><button type="button" data-run="#png-open">PNG画像を開く</button></div>
+</article>
+
+<article data-group="書き出し・印刷" id="help-nest">
+<h3>板取り図・カットリスト</h3>
+<ol class="help-steps">
+<li>図面で部品の長方形を選んでから、右上の「書き出す」→「板取り図・カットリスト」。選んだ長方形の大きさが部品として入ります（行を追加して手入力も可）。</li>
+<li>板の大きさ（サブロク 910×1820 など）と、鋸刃の厚さ（切りしろ）を選びます。</li>
+<li>「板取り図を作る」で、新しいタブに板取り図とカットリストができます。</li>
+</ol>
+<div class="help-tip"><b>切るときの注意</b>　刃の厚さのぶんは木が粉になって消えます。部品の間はその分空けて並べてあるので、墨線は部品の寸法どおりに引き、刃は線の外側（捨てる側）に当てて切ってください。「回転可」を外すと、木目の向きをそろえます。</div>
+<div class="help-actions"><button type="button" data-run="#nest-open">板取りを開く</button></div>
+</article>
+
+<article data-group="書き出し・印刷" id="help-paper">
+<h3>用紙・縮尺・表題欄</h3>
+<ul class="help-list">
+<li>画面右下の「A3・横」を押すと用紙サイズと向き、「1:1」を押すと縮尺を変えられます。大きな物は 1:2 や 1:5 にすると用紙に収まります（図形の実寸は変わりません）。</li>
+<li>歯車 →「表題欄を編集」で、図名・図番・材質・作図者などを入力できます。外周の枠や表題欄の表示は歯車の「表示」から切り替えます。</li>
+</ul>
+<div class="help-actions"><button type="button" data-run="#paper-size-status">用紙の設定</button><button type="button" data-run="#layout-title-edit">表題欄を編集</button></div>
+</article>
+
+<article data-group="困ったとき" id="help-faq">
+<h3>よくある質問・困ったとき</h3>
+<dl class="help-faq">
+<dt>操作が止まらない／何のモードかわからない</dt><dd><kbd>Esc</kbd> を押すと選択ツールに戻ります。上から3段目にいまのツールと次の操作が出ています。</dd>
+<dt>間違えて消してしまった</dt><dd><kbd>Ctrl</kbd>+<kbd>Z</kbd> で元に戻せます。保存前にアプリを閉じた場合は、歯車 →「自動復元」。</dd>
+<dt>ボタンが見つからない</dt><dd><kbd>Ctrl</kbd>+<kbd>K</kbd> で機能名を検索できます。各グループの <span class="help-key">⌄</span> にもツールがあります。</dd>
+<dt>印刷すると寸法が合わない</dt><dd>印刷の倍率が 100% か、「ページに合わせる」がオフか、プリンターの用紙サイズが図面と同じかを確認してください。縮尺は 1:1 にします。</dd>
+<dt>点がうまく吸い付かない／勝手に吸い付く</dt><dd>画面下のスナップのボタンでオン／オフを切り替えます。</dd>
+<dt>図形が選べない・消せない</dt><dd>その図形のレイヤーがロックか非表示になっていないか、右側の「レイヤー」タブで確認してください。</dd>
+<dt>文字やボタンが小さい／大きい</dt><dd>歯車 →「UIの大きさ」で変えられます（デスクトップ版）。ブラウザでは <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>-</kbd>。</dd>
+<dt>画面がちらつく・真っ白になる</dt><dd>歯車 →「互換起動」で、グラフィック機能を使わずに起動し直します（デスクトップ版）。</dd>
+<dt>画面が暗い／明るすぎる</dt><dd>歯車 →「テーマ」でライト・ダーク・OS の設定に合わせる を選べます。</dd>
+</dl>
+</article>
+
+<article data-group="一覧" id="help-keys">
+<h3>ショートカット・コマンド一覧</h3>
+<h4>キー操作</h4>
+<table class="help-table"><tbody>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>保存</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>元に戻す</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>新規図面</td><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>やり直し</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>図面を開く</td><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>すべて選択</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>印刷・PDF</td><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>コピー / 切り取り / 貼り付け</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>機能を検索</td><td><kbd>Delete</kbd></td><td>削除</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>操作をやめる</td><td><kbd>F</kbd></td><td>全体表示</td></tr>
+<tr><td><kbd>Shift</kbd></td><td>水平・垂直に固定</td><td><kbd>Space</kbd>+ドラッグ</td><td>画面を移動</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>寸法の向きを切替</td><td><kbd>F2</kbd></td><td>図面タブの名前を変更</td></tr>
+</tbody></table>
+<h4>コマンド（英字を入力して <kbd>Enter</kbd>）</h4>
+<p class="help-muted">図面の上で英字キーを押すと、左下にコマンド欄が出ます。</p>
+<table class="help-table" id="help-command-table"><tbody></tbody></table>
+</article>
+
+<p id="help-empty" class="help-muted" hidden>該当する項目はありません。別の言葉で探すか、<kbd>Ctrl</kbd>+<kbd>K</kbd> で機能を検索してください。</p>
+</div>
+</div>
+</dialog>

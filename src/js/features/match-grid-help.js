@@ -1,4 +1,4 @@
-// ---------- Match properties (線属性コピー), grid toggle and the help dialog ----------
+// ---------- Match properties (線属性コピー) and the grid toggle ----------
 var matchProps=null,gridToggle=true;
 try{gridToggle=localStorage.getItem('atelier-grid-visible')!=='false';}catch{}
 function installMatchGridHelp(){
@@ -7,6 +7,6 @@ function installMatchGridHelp(){
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&matchProps){matchProps=null;$('match-props').classList.remove('active');e.preventDefault();e.stopImmediatePropagation();status('線属性コピーを終了しました');}},true);
  document.getElementById('app-toolbar').addEventListener('click',e=>{if(matchProps&&e.target.closest('button')?.id!=='match-props'){matchProps=null;$('match-props').classList.remove('active');}});
  const g=$('grid-toggle'),refresh=()=>{g.classList.toggle('active',gridToggle);g.setAttribute('aria-pressed',String(gridToggle));draw();};g.onclick=()=>{gridToggle=!gridToggle;try{localStorage.setItem('atelier-grid-visible',String(gridToggle));}catch{}refresh();};refresh();
- $('help-open').onclick=()=>$('help-dialog').showModal();$('help-close').onclick=()=>$('help-dialog').close();$('help-search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#help-dialog article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q));};
+ 
 }
 installMatchGridHelp();

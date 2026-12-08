@@ -37,6 +37,14 @@ const {openApp}=require('./helpers');const assert=require('assert');
  // context chip follows tools chosen from the keyboard too
  await p.keyboard.press('Escape');await p.focus('#command-input');await p.keyboard.type('L');await p.keyboard.press('Enter');await p.waitForTimeout(100);
  assert(/線分/.test(await p.textContent('.ctx-tool')),'chip shows 線分');await p.keyboard.press('Escape');
+ // help: grouped contents, kana search, "try it" buttons, generated command list
+ await p.keyboard.press('Escape');await p.click('#settings-button');await p.click('#help-open');assert(await vis('#help-dialog'));
+ const pages=await p.$$eval('#help-nav button',b=>b.length);assert(pages>=20,'help pages '+pages);
+ assert((await p.$$eval('#help-command-table tr',r=>r.length))>=10,'command list');
+ await p.fill('#help-search','いんさつ');await p.waitForTimeout(100);assert.equal(await p.$eval('#help-content article:not([hidden]) h3',h=>h.textContent),'実寸で印刷・PDF');
+ await p.fill('#help-search','');await p.click('#help-nav [data-page="help-modify"]');await p.click('[data-run="tool:trim"]');await p.waitForTimeout(100);
+ assert(!(await p.evaluate(()=>document.getElementById('help-dialog').open)),'help closes');assert.equal(await p.getAttribute('[data-tool="trim"]','aria-pressed'),'true');
+ // Ctrl+O opens the file chooser (desktop: open dialog)
  // narrow window still fits
  await p.setViewportSize({width:1024,height:700});await p.waitForTimeout(200);
  const over2=await p.evaluate(()=>[...document.querySelectorAll('header > *, footer > *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1}).map(e=>e.id||e.className));assert.deepEqual(over2,[],'1024px: nothing overflows');

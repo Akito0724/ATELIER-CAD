@@ -6,7 +6,7 @@
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
  function entries(){
   const seen=new Set(),out=[];
-  const add=(b,label,where)=>{if(!b||seen.has(b))return;seen.add(b);label=(label||b.getAttribute('aria-label')||b.textContent||'').trim();if(!label)return;out.push({b,label,where,key:b.dataset.tipCommand||'',hay:kata(label+' '+(b.title||'')+' '+(b.getAttribute('aria-label')||'')+' '+(b.dataset.tipDetail||''))});};
+  const add=(b,label,where)=>{if(!b||seen.has(b))return;seen.add(b);label=(label||b.getAttribute('aria-label')||b.textContent||'').trim();if(!label)return;out.push({b,label,where,key:b.dataset.tipCommand||'',hay:kata((()=>{const t=label+' '+(b.title||'')+' '+(b.getAttribute('aria-label')||'')+' '+(b.dataset.tipDetail||'');return t+searchReadings(t);})())});};
   for(const g of document.querySelectorAll('#app-toolbar .tb-group'))for(const b of g.querySelectorAll('.tb-btn'))add(b,b.querySelector('.tb-label')?.textContent,g.getAttribute('aria-label'));
   for(const p of document.querySelectorAll('.popmenu[data-group]'))for(const b of p.querySelectorAll('.mrow'))add(b,b.querySelector('.mrow-label')?.textContent,p.dataset.group);
   for(const [id,where] of [['file-menu','ファイル'],['export-menu','書き出す'],['settings-menu','設定']])for(const b of $(id).querySelectorAll('button.mrow'))add(b,b.querySelector('.mrow-label')?.textContent,where);
@@ -14,9 +14,11 @@
   return out;
  }
  let list=[],sel=0;
+ // names that start with the query first, then names whose reading does, then anything that contains it
+ const rank=e=>{const qv=kata(input.value),l=kata(e.label);return l.startsWith(qv)?0:kata(searchReadings(e.label)).trim().startsWith(qv)?1:l.includes(qv)?2:3;};
  function render(){
   const qv=kata(input.value),all=entries();
-  list=qv?all.map(e=>({e,s:e.hay.indexOf(qv)})).filter(x=>x.s>=0).sort((a,b)=>(kata(a.e.label).startsWith(qv)?0:1)-(kata(b.e.label).startsWith(qv)?0:1)||a.s-b.s).map(x=>x.e).slice(0,40):all.slice(0,40);
+  list=qv?all.map(e=>({e,s:e.hay.indexOf(qv)})).filter(x=>x.s>=0).sort((a,b)=>rank(a.e)-rank(b.e)||a.s-b.s).map(x=>x.e).slice(0,40):all.slice(0,40);
   sel=Math.min(sel,Math.max(0,list.length-1));box.replaceChildren();
   list.forEach((e,i)=>{const r=el('div','pal-row'+(i===sel?' sel':''));r.setAttribute('role','option');r.setAttribute('aria-selected',String(i===sel));
    const holder=el('span','pal-icon'),svg=e.b.querySelector('svg')?.cloneNode(true);if(svg){svg.setAttribute('width','16');svg.setAttribute('height','16');holder.append(svg);}

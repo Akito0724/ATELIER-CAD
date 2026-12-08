@@ -583,27 +583,14 @@ header .files #save{color:var(--accent)}
 :root[data-theme="paper"] button{border-radius:9px}
 :root[data-theme="paper"] :is(input,select,textarea){border-radius:6px}
 :root[data-theme="paper"] header{height:33px;padding:0 10px;gap:9px}
-
-
-
-
-
 :root[data-theme="paper"] .document-tab .document-close{border-radius:50%;margin:3px;width:17px;height:17px;justify-content:center;padding:0}
-
 :root[data-theme="paper"] :is(.aid-popover,.repeat-panel,.block-panel,.layer-panel,.leader-popup,.dimension-size,.sketch-options,#paper-dialog,#scale-popup,#dxf-dialog,#close-document-dialog,#empty){border-radius:13px;box-shadow:0 6px 20px #513a2918}
 :root[data-theme="paper"] .viewtools{gap:6px}
 :root[data-theme="paper"] .viewtools button{border-radius:719px}
-
 :root[data-theme="paper"] .panel-title button{border-radius:50%;min-width:20px}
 :root[data-theme="paper"] .settings input,:root[data-theme="paper"] input[type=checkbox]{accent-color:var(--accent)}
 :root[data-theme="paper"] button:disabled{opacity:.45}
-@media(max-width:504px){
-  
-  
-  
-}
 :root[data-theme="paper"]{--accent:var(--accent)}
-
 :root[data-theme="paper"] .primary:hover{background:var(--accent-text);border-color:var(--accent-text)}
 /* v0.37: compact controls at browser 100%, model/print scale is unchanged. */
 #creation-settings .creation-settings-head{order:3;min-height:14px;margin-top:auto;justify-content:center;gap:6px}
@@ -775,11 +762,6 @@ body>header .document-tab{max-width:166px}
 }
 /* v045 quiet selection and labels on utility menus */
 :root[data-theme=paper] .document-tab.active{background:var(--field)!important;color:var(--text);border-color:var(--border);box-shadow:inset 0 -1.8px var(--border2)}
-#help-dialog{width:660px;max-width:90vw;max-height:80vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:20px}
-#help-dialog header{height:auto;background:none;padding:0 0 14px}
-#help-search{width:100%;padding:9px}
-#help-dialog article{border-bottom:1px solid var(--border);padding:8px 0;font-size:12px;line-height:1.8}
-#help-dialog::backdrop{background:#0004}
 /* The inner label spans must override generic ribbon button span sizing. */
 #svg-dialog{width:460px;max-width:90vw;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:20px}
 #svg-dialog h2{margin:0 0 6px}
@@ -849,23 +831,8 @@ body>header .document-tab{max-width:166px}
 [data-theme=dark] #dyn-input{background:#202b38f2;color:#aab7c9;border-color:#3a4657}
 [data-theme=dark] #dyn-input input{background:#384253;color:#e5eaf3;border-color:#66e0c4}
 [data-theme=dark] #dyn-preview{color:#e5eaf3}
-#help-dialog{width:900px;height:75vh;max-height:85vh;padding:18px}
-#help-dialog[open]{display:flex;flex-direction:column}
-#help-dialog>header{flex:none}
-.help-layout{display:flex;min-height:0;flex:1;gap:20px}
-.help-layout aside{width:180px;flex:none;overflow:auto;border-right:1px solid var(--border);padding-right:12px}
-.help-layout nav button{display:block;width:100%;text-align:left;white-space:normal;margin:5px 0;padding:9px;border:0}
-.help-layout nav button.active{background:#eae6df}
-.help-layout nav button[hidden]{display:none}
-.help-content{flex:1;overflow:auto;min-width:0;padding-right:10px}
-.help-content article{font-size:13px!important;line-height:1.9!important}
-.help-content svg{width:100%;max-height:130px;font-size:12px}
 #png-dialog{width:430px;max-width:90vw;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:20px}
 #png-dialog label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0}
 #png-dialog select{max-width:260px}
 #png-message{font-size:12px}
 #png-dialog::backdrop{background:#0004}
-@media(max-width:650px){
-  .help-layout aside{width:125px}
-  .help-layout{gap:10px}
-}

@@ -182,6 +182,11 @@
       redo();
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && ["n", "o"].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+      $(e.key.toLowerCase() === "n" ? "new" : "open").click();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
       e.preventDefault();
       const locked = lockedBlockIds(drawing.entities, drawing.layers);
