@@ -56,11 +56,6 @@
       return n2;
     });
   }
-  function createBlockBase(es, ids, name, base) {
-    if (!base || !Number.isFinite(base.x) || !Number.isFinite(base.y)) throw Error("\u57FA\u6E96\u70B9\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
-    const chosen = blockSources(es, ids), definition = validateBlockDefinition({ id: uid2(), name, createdAt: Date.now(), entities: chosen.map((e) => shiftBlockEntity(e, -base.x, -base.y)) }), groupId = uid2(), members = new Set(chosen.map((e) => e.id));
-    return { definition, ids: members, entities: es.map((e) => members.has(e.id) ? { ...e, block: { id: groupId, definitionId: definition.id, memberId: e.id, x: base.x, y: base.y } } : e) };
-  }
   function instantiateBlockBase(def, base) {
     const d = validateBlockDefinition(def), group = uid2(), map = new Map(d.entities.map((e) => [e.id, uid2()]));
     return d.entities.map((e) => {
@@ -113,12 +108,6 @@
   function readBlockFile(data) {
     if (data?.format !== "atelier-block" || data.version !== 1 || data.units !== "mm") throw Error("\u5BFE\u5FDC\u3059\u308B\u30D6\u30ED\u30C3\u30AF\u30D5\u30A1\u30A4\u30EB\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002");
     return { ...validateBlockDefinition(data.block), id: uid2() };
-  }
-  function addBlockDefinition(defs, def) {
-    if (defs.length >= BLOCK_LIMIT) throw Error("\u30D6\u30ED\u30C3\u30AF\u306F200\u4EF6\u307E\u3067\u3067\u3059\u3002");
-    let name = def.name, i = 2;
-    while (defs.some((d) => d.name === name)) name = def.name.slice(0, 70) + " (" + i++ + ")";
-    return { ...def, id: uid2(), name, createdAt: Date.now() };
   }
   var KEY = "atelier-cad-block-library-v1";
   function loadBlockLibrary(storage) {

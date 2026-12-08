@@ -357,42 +357,6 @@
       ctx.restore();
     }
   }
-  function beginVertexDragBase(p, pointerId) {
-    if (tool !== "select" || selected.size !== 1) return false;
-    const e = drawing.entities.find((e2) => selected.has(e2.id));
-    if (!e?.vertices || e.block) return false;
-    let index = e.vertices.findIndex((q) => distance(screen(q), p) < 8);
-    if (index < 0) return false;
-    try {
-      requireLayerSelection();
-      vertexDrag = { original: e, index, preview: null };
-      canvas.setPointerCapture(pointerId);
-      return true;
-    } catch (err) {
-      status(err.message);
-      return true;
-    }
-  }
-  function moveVertexDragBase(p) {
-    if (!vertexDrag) return;
-    const q = snapped(world(p));
-    vertexDrag.preview = { ...vertexDrag.original, vertices: vertexDrag.original.vertices.map((v, i) => i === vertexDrag.index ? q : v) };
-    draw();
-  }
-  function finishVertexDragBase(p) {
-    if (!vertexDrag) return;
-    moveVertexDrag(p);
-    const state = vertexDrag;
-    vertexDrag = null;
-    try {
-      const next = validateExtra(state.preview);
-      commit(drawing.entities.map((e) => e.id === next.id ? next : e), "\u9802\u70B9\u3092\u79FB\u52D5\u3057\u307E\u3057\u305F");
-      panel();
-    } catch (err) {
-      status(err.message);
-      draw();
-    }
-  }
   $("sketch-options").onsubmit = (e) => {
     e.preventDefault();
     try {
