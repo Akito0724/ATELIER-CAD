@@ -49,7 +49,7 @@ if(!app.requestSingleInstanceLock())app.quit();else{
   win.loadFile(entry).catch(()=>failure("load-rejected"));
  });
 }
-const STORE_KEYS={'atelier-cad-recovery-v1':'userData','atelier-cad-backup-enabled':'userData','atelier-cad-block-library-v1':'library'};
+const STORE_KEYS={'atelier-cad-recovery-v1':'userData','atelier-cad-recovery-pending':'userData','atelier-cad-backup-enabled':'userData','atelier-cad-block-library-v1':'library'};
 function storePath(key){const where=Object.hasOwn(STORE_KEYS,key)?STORE_KEYS[key]:null;if(!where)return null;return where==='library'?path.join(app.getPath('documents'),'ATELIER CAD','block-library.json'):path.join(app.getPath('userData'),'storage',key+'.json');}
 ipcMain.on('atelier:storage',(e,r)=>{
  if(!allowed(e)){e.returnValue={error:'アクセスできません。'};return;}

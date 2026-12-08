@@ -303,3 +303,15 @@
 .app-shell #key-panel .kp-raw-head{display:flex;align-items:center;justify-content:space-between}
 .app-shell #key-panel textarea{width:100%;box-sizing:border-box;font:11.5px Consolas,'Cascadia Mono',monospace;line-height:1.5;background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;resize:vertical}
 .app-shell .insp-tabs button{padding:0 8px}
+
+/* ===== recovery bar (0.65.2): non-blocking notice for work left unsaved last time */
+#recovery-bar{position:absolute;z-index:36;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:7px 8px 7px 12px;border-radius:10px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-left:3px solid var(--accent);box-shadow:var(--shadow-3);font-size:12px}
+#recovery-bar[hidden]{display:none}
+#recovery-bar .recovery-icon{color:var(--accent);font-size:16px;line-height:1}
+#recovery-bar .recovery-text{display:flex;flex-direction:column;min-width:0}
+#recovery-bar .recovery-text b{font-weight:600;white-space:nowrap}
+#recovery-bar small{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:360px}
+#recovery-bar button{min-height:0;padding:5px 12px;font-size:12px;border-radius:7px}
+#recovery-bar #recovery-restore{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#recovery-bar #recovery-later{padding:5px 8px;background:transparent;border-color:transparent;color:var(--muted)}
+#recovery-bar #recovery-later:hover{background:var(--hover);color:var(--text)}

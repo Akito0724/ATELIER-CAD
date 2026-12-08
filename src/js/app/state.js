@@ -9,7 +9,7 @@
   var affineState = null;
   var measureState = null;
   var backupStore = null;
-  var DURABLE_KEYS = ["atelier-cad-recovery-v1", "atelier-cad-backup-enabled", "atelier-cad-block-library-v1"];
+  var DURABLE_KEYS = ["atelier-cad-recovery-v1", "atelier-cad-recovery-pending", "atelier-cad-backup-enabled", "atelier-cad-block-library-v1"];
   var durableStorage = (() => {
     const bridge = typeof window !== "undefined" ? window.atelierDesktop?.storage : null;
     if (!bridge) return localStorage;
