@@ -233,6 +233,7 @@
     paintExtensionPreview();
     paintOrigin();
     paintSketchPreview();
+    paintHatchCheck();
     paintBlockSelection(visibleEntities);paintSelectionHandles();paintQuickDraw();
     paintBlockPreview();
     paintAnnotationPreview();

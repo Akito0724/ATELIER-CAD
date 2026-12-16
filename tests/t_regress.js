@@ -27,7 +27,9 @@ async function run(which){
  const d=await save(); await b.close();
  return {ents:d.entities.map(({id,block,...e})=>e), errs};
 }
-const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>['id','entityId','userLayer','appearance','circleId','loops'].includes(k)?undefined:(typeof v==='number'?Math.round(v*1e6)/1e6:v)));
+// 0.66: hatch picks the smallest region (the trimmed line now splits the rect), so its boundaries differ by design;
+// t_hatchcheck.js covers hatch regions.
+const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>['id','entityId','userLayer','appearance','circleId','loops','boundaries'].includes(k)?undefined:(typeof v==='number'?Math.round(v*1e6)/1e6:v)));
 (async()=>{
  const A=await run('orig'), B=await run('app');
  fs.writeFileSync('out/regress_orig.json',JSON.stringify(A.ents,null,1)); fs.writeFileSync('out/regress_new.json',JSON.stringify(B.ents,null,1));

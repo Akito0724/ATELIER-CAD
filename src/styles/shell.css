@@ -318,3 +318,10 @@
 #about-dialog .about-license{color:var(--muted);font-size:12px;line-height:1.6;max-width:340px}
 #about-dialog .about-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #about-dialog .about-links button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ===== hatch: open-outline check (0.66) */
+.hatch-check{grid-column:1/-1;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.hatch-check .hc-summary{margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
+.hatch-check .hc-actions{display:flex;gap:6px;flex-wrap:wrap}
+.hatch-check button{font-size:12px;padding:4px 10px}
+.hatch-check button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}

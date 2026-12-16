@@ -7,7 +7,7 @@
     const v = sketchSettings;
     if (t === "arc") return choices("arcMode", "\u5186\u5F27\u306E\u6307\u5B9A", { three: "\u59CB\u70B9\u30FB\u901A\u904E\u70B9\u30FB\u7D42\u70B9", center: "\u4E2D\u5FC3\u30FB\u59CB\u70B9\u30FB\u7D42\u70B9" }, v.arcMode) + (v.arcMode === "center" ? choices("direction", "\u65B9\u5411", { ccw: "\u53CD\u6642\u8A08\u56DE\u308A", cw: "\u6642\u8A08\u56DE\u308A" }, v.direction) : "");
     if (t === "polygon") return field("sides", "\u8FBA\u6570", v.sides) + choices("polygonMode", "\u5927\u304D\u3055\u306E\u57FA\u6E96", { inscribed: "\u9802\u70B9\u307E\u3067\uFF08\u5185\u63A5\uFF09", circumscribed: "\u8FBA\u307E\u3067\uFF08\u5916\u63A5\uFF09" }, v.polygonMode);
-    if (t === "hatch") return choices("pattern", "\u30D1\u30BF\u30FC\u30F3", { lines: "\u659C\u7DDA", cross: "\u4EA4\u5DEE\u7DDA", solid: "\u5857\u308A\u3064\u3076\u3057" }, v.pattern) + field("angle", "\u89D2\u5EA6 (\xB0)", v.angle) + field("spacing", "\u7DDA\u9593\u9694 (mm)", v.spacing);
+    if (t === "hatch") return choices("pattern", "\u30D1\u30BF\u30FC\u30F3", { lines: "\u659C\u7DDA", cross: "\u4EA4\u5DEE\u7DDA", solid: "\u5857\u308A\u3064\u3076\u3057" }, v.pattern) + field("angle", "\u89D2\u5EA6 (\xB0)", v.angle) + field("spacing", "\u7DDA\u9593\u9694 (mm)", v.spacing) + '<div id="hatch-check" class="hatch-check"></div>';
     if (t === "fillet") return field("radius", "\u534A\u5F84 R (mm)", v.radius);
     if (t === "chamfer") return choices("chamferMode", "\u6307\u5B9A\u65B9\u6CD5", { equal: "\u7B49\u8DDD\u96E2", two: "2\u8DDD\u96E2" }, v.chamferMode) + field("d1", "\u8DDD\u96E21 (mm)", v.d1) + (v.chamferMode === "two" ? field("d2", "\u8DDD\u96E22 (mm)", v.d2) : "");
     return "";
@@ -39,6 +39,7 @@
     const path = ["polyline", "spline"].includes(tool);
     $("sketch-options-confirm").textContent = path ? "\u78BA\u5B9A" : sketchState.edges.length === 2 ? "\u5F62\u72B6\u3092\u78BA\u5B9A" : "\u8A2D\u5B9A\u3092\u9069\u7528";
     $("sketch-path-close").hidden = !path;
+    if (tool === "hatch") renderHatchCheck();
     if (at3) {
       f.style.left = Math.max(8, Math.min(w - 240, at3.x + 16)) + "px";
       f.style.top = Math.max(8, Math.min(h - 230, at3.y + 16)) + "px";
@@ -200,7 +201,15 @@
     if (!sketchTools.includes(tool)) return false;
     assertLayerCreation([{ type: tool === "hatch" ? "hatch" : "line", userLayer: currentUserLayer() }], drawing.layers);
     if (tool === "hatch") {
-      const e = hatchAt(sceneEntities(), p, sketchSettings), repair = sketchState.repairId;
+      let e;
+      try {
+        e = hatchPick(p);
+      } catch (err) {
+        hatchFailed(p, err);
+        return true;
+      }
+      const repair = sketchState.repairId;
+      hatchCheck = null;
       if (repair) {
         commit(drawing.entities.map((q) => q.id === repair ? { ...e, id: repair } : q), "\u30CF\u30C3\u30C1\u30F3\u30B0\u306E\u5883\u754C\u3092\u518D\u6307\u5B9A\u3057\u307E\u3057\u305F");
         sketchState.repairId = null;
@@ -259,8 +268,7 @@
     if (!sketchTools.includes(tool)) return;
     try {
       if (tool === "hatch" && pointer) {
-        if (!hatchCache || hatchCache.entities !== drawing.entities || hatchCache.layers !== drawing.layers) hatchCache = { entities: drawing.entities, layers: drawing.layers, loops: findHatchLoops(sceneEntities()) };
-        paint(hatchFromLoops(hatchCache.loops, pointer, sketchSettings), uiColor("#ffc873"), true);
+        paint(hatchPick(pointer), uiColor("#ffc873"), true);
       }
       if (["chamfer", "fillet"].includes(tool)) {
         const r = sketchState.edges.length === 2 ? cornerResult() : sketchState.edges.length && pointer ? cornerResult(cornerEdge(pointer)) : null;
