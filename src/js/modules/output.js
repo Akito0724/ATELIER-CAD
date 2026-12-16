@@ -72,8 +72,31 @@
     const w2 = textWidth(t);
     return t.maxWidth && w2 > t.maxWidth ? { ...t, height: t.height * t.maxWidth / w2 } : t;
   }
-  function printSVG(doc, { color = false, name = "\u7121\u984C" } = {}) {
-    const p = validatePaper(doc.paper), r = paperRect(p), scene = outputScene(doc, { visibleOnly: true, frame: true, name }), s = p.scale;
+  // Print a part of the drawing: the whole drawing, the selected shapes or a window, placed on the paper
+  // (scaled to fit, to a standard scale, or at the drawing's scale). Returns the document to print and the clip.
+  function printRange(doc, { mode = "paper", ids = [], rect = null, scaleMode = "jis", frame = true } = {}) {
+    if (mode === "paper") return { doc, clip: null };
+    const base = validatePaper(doc.paper), want = new Set(ids);
+    let p = frame ? base : { ...base, frame: { ...base.frame, borderVisible: false, titleVisible: false } };
+    const shown = doc.entities.filter((e) => e.type !== "construction" && layerFor(e, doc.layers).visible && (mode !== "selection" || want.has(e.id)));
+    let b = null;
+    if (mode === "window") {
+      if (!rect) throw Error("\u5370\u5237\u3059\u308B\u7BC4\u56F2\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+      b = { ...rect };
+    } else for (const q of shown.flatMap((e) => points(e, doc.entities))) b = b ? { minX: Math.min(b.minX, q.x), maxX: Math.max(b.maxX, q.x), minY: Math.min(b.minY, q.y), maxY: Math.max(b.maxY, q.y) } : { minX: q.x, maxX: q.x, minY: q.y, maxY: q.y };
+    if (!b) throw Error(mode === "selection" ? "\u5370\u5237\u3059\u308B\u56F3\u5F62\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002" : "\u5370\u5237\u3067\u304D\u308B\u56F3\u5F62\u304C\u3042\u308A\u307E\u305B\u3093\u3002");
+    p = scaleMode === "paper" ? centerPaper(p, b) : fitPaperToBounds(p, b, scaleMode === "jis");
+    if (!frame) p = { ...p, frame: base.frame };
+    const pad = 1.5 / p.scale;
+    return {
+      doc: { ...doc, paper: { ...p, visible: true }, entities: mode === "selection" ? doc.entities.filter((e) => want.has(e.id)) : doc.entities, references: doc.entities },
+      clip: mode === "window" ? { minX: b.minX - pad, maxX: b.maxX + pad, minY: b.minY - pad, maxY: b.maxY + pad } : null,
+      frame
+    };
+  }
+  function printSVG(doc, { color = false, name = "\u7121\u984C", frame = true, clip = null } = {}) {
+    const p = validatePaper(doc.paper), r = paperRect(p), scene = outputScene(doc, { visibleOnly: true, frame, name }), s = p.scale;
+    const isFrame = (e) => String(e.style?.name || "").startsWith("ATELIER_\u56F3\u67A0");
     const body = scene.items.map((e, i) => {
       const l = e.style, ink2 = color ? l.colorOverride ? l.color : themeColor(l.color, "paper") : "#000000", width2 = (l.paperWidth ?? l.width * 0.25) / s, dash = l.lineType === "dashed" ? [3, 1.5] : l.lineType === "dashdot" ? [6, 1.5, 0.5, 1.5] : [], attrs = `stroke="${ink2}" stroke-width="${n(width2)}" fill="none"${dash.length ? ' stroke-dasharray="' + dash.map((v) => n(v * (l.dashScale || 1) / s)).join(" ") + '"' : ""}`;
       if (e.type === "line") return `<path d="M${n(e.x)} ${n(-e.y)}L${n(e.x2)} ${n(-e.y2)}" ${attrs}/>`;
@@ -91,8 +114,10 @@
       if (e.type === "fill") return `<path d="${path}" fill="${ink2}" fill-rule="evenodd"/>`;
       const tile = (angle2, j) => `<pattern id="h${i}_${j}" patternUnits="userSpaceOnUse" width="${n(e.spacing)}" height="${n(e.spacing)}" patternTransform="rotate(${n(-angle2)})"><path d="M0 0H${n(e.spacing)} M0 ${n(e.spacing)}H${n(e.spacing)}" stroke="${ink2}" stroke-width="${n(width2)}"/></pattern><path d="${path}" fill="url(#h${i}_${j})" fill-rule="evenodd"/>`;
       return tile(e.angle, 0) + (e.cross ? tile(e.angle + 90, 1) : "");
-    }).join("");
-    const ps = doc.entities.filter((e) => e.type !== "construction" && layerFor(e, doc.layers).visible).flatMap((e) => points(e, doc.entities));
+    });
+    const content = body.filter((_, i) => !isFrame(scene.items[i])).join(""), frameSvg = body.filter((_, i) => isFrame(scene.items[i])).join("");
+    const drawn = clip ? `<clipPath id="print-clip"><rect x="${n(clip.minX)}" y="${n(-clip.maxY)}" width="${n(clip.maxX - clip.minX)}" height="${n(clip.maxY - clip.minY)}"/></clipPath><g clip-path="url(#print-clip)">${content}</g>${frameSvg}` : content + frameSvg;
+    const ps = doc.entities.filter((e) => e.type !== "construction" && layerFor(e, doc.layers).visible).flatMap((e) => points(e, doc.references || doc.entities));
     let bounds2 = null;
     for (const q of ps) {
       if (!bounds2) bounds2 = { minX: q.x, maxX: q.x, minY: q.y, maxY: q.y };
@@ -103,7 +128,7 @@
         bounds2.maxY = Math.max(bounds2.maxY, q.y);
       }
     }
-    return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${n(p.width)}mm" height="${n(p.height)}mm" viewBox="${n(r.minX)} ${n(-r.maxY)} ${n(p.width / s)} ${n(p.height / s)}" style="background:white;overflow:hidden">${body}</svg>`, warnings: [...scene.warnings, ...!fitsPaper(p, bounds2) ? ["\u56F3\u5F62\u304C\u7528\u7D19\u306E\u4F5C\u56F3\u7BC4\u56F2\u304B\u3089\u306F\u307F\u51FA\u3057\u3066\u3044\u307E\u3059\u3002\u7528\u7D19\u30FB\u56F3\u67A0\u8A2D\u5B9A\u3067\u4F4D\u7F6E\u3084\u7E2E\u5C3A\u3092\u8ABF\u6574\u3057\u3066\u304F\u3060\u3055\u3044\u3002"] : []], paper: p };
+    return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${n(p.width)}mm" height="${n(p.height)}mm" viewBox="${n(r.minX)} ${n(-r.maxY)} ${n(p.width / s)} ${n(p.height / s)}" style="background:white;overflow:hidden">${drawn}</svg>`, warnings: [...scene.warnings, ...!clip && !fitsPaper(p, bounds2) ? ["\u56F3\u5F62\u304C\u7528\u7D19\u306E\u4F5C\u56F3\u7BC4\u56F2\u304B\u3089\u306F\u307F\u51FA\u3057\u3066\u3044\u307E\u3059\u3002\u4E0A\u306E\u300C\u5370\u5237\u7BC4\u56F2\u300D\u3092\u300C\u56F3\u9762\u5168\u4F53\u300D\u306B\u3059\u308B\u304B\u3001\u7528\u7D19\u30FB\u56F3\u67A0\u8A2D\u5B9A\u3067\u4F4D\u7F6E\u3084\u7E2E\u5C3A\u3092\u8ABF\u6574\u3057\u3066\u304F\u3060\u3055\u3044\u3002"] : []], paper: p };
   }
   function printHTML(doc, options = {}) {
     const result2 = printSVG(doc, options), p = result2.paper;

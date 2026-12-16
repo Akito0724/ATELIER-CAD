@@ -20,6 +20,12 @@
       return;
     }
     if (extraPanel()) return;
+    if (tool === "print-window") {
+      $("geometry").hidden = true;
+      $("selection").textContent = "";
+      $("instruction").textContent = printWindowInstruction();
+      return;
+    }
     if (tool === "paper-position") {
       $("geometry").hidden = true;
       $("selection").textContent = "";

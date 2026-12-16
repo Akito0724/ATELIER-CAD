@@ -10,6 +10,10 @@
       }
       if (extensionClick(p)) return;
       if (sketchClick(p)) return;
+      if (tool === "print-window") {
+        printWindowClick(p);
+        return;
+      }
       if (tool === "paper-position") {
         applyPaper({ ...drawing.paper, x: p.x, y: p.y, visible: true });
         setTool("select");

@@ -76,5 +76,5 @@
     deletingLayer = null;
     $("layer-delete-form").hidden = true;
   };
-  installOutputUI(() => ({ entities: drawing.entities, layers: drawing.layers, paper: drawing.paper, name: documentName }));
+  installOutputUI(() => ({ entities: drawing.entities, layers: drawing.layers, paper: drawing.paper, name: documentName }), { selection: () => [...selected], pickWindow: startPrintWindow });
   fitPaperView();

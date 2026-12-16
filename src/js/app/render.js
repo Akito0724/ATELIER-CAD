@@ -234,6 +234,7 @@
     paintOrigin();
     paintSketchPreview();
     paintHatchCheck();
+    paintPrintWindow();
     paintBlockSelection(visibleEntities);paintSelectionHandles();paintQuickDraw();
     paintBlockPreview();
     paintAnnotationPreview();
