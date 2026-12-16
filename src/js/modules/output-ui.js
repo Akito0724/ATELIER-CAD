@@ -54,9 +54,20 @@
         $2("output-message").textContent = "\u5370\u5237\u753B\u9762\u3092\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F\uFF1A" + err.message;
       }
     };
+    try {
+      const v = localStorage.getItem("atelier-dxf-explode-hatch");
+      if (v !== null) $2("output-explode-hatch").checked = v === "1";
+    } catch {
+    }
+    $2("output-explode-hatch").addEventListener("change", (e) => {
+      try {
+        localStorage.setItem("atelier-dxf-explode-hatch", e.target.checked ? "1" : "0");
+      } catch {
+      }
+    });
     $2("output-download").onclick = () => {
       try {
-        const r = exportDXF(snapshot, { visibleOnly: $2("output-visible-only").checked, frame: $2("output-frame").checked, name: snapshot.name }), blob = new Blob([r.text], { type: "application/dxf;charset=utf-8" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+        const r = exportDXF(snapshot, { visibleOnly: $2("output-visible-only").checked, frame: $2("output-frame").checked, explodeHatch: $2("output-explode-hatch").checked, name: snapshot.name }), blob = new Blob([r.text], { type: "application/dxf;charset=utf-8" }), url = URL.createObjectURL(blob), a = document.createElement("a");
         a.href = url;
         a.download = (snapshot.name.replace(/[\\/:*?"<>|]/g, "_") || "\u7121\u984C") + ".dxf";
         a.click();

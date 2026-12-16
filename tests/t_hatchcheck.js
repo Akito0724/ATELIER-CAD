@@ -23,6 +23,18 @@ const hatchArea=h=>areaOf(h.loops[0])-h.loops.slice(1).reduce((s,l)=>s+areaOf(l)
  let hs=await hatches();assert.equal(hs.length,1,'hatch made from crossing lines');
  assert(Math.abs(hatchArea(hs[0])-900)<1e-3,'middle square area '+hatchArea(hs[0]));
  await p.keyboard.press('Escape');
+ // DXF: hatch as lines (Jw_cad) by default, or as a HATCH entity
+ const dxf=async(explode,file)=>{await p.keyboard.press('Escape');await p.click('#export-button');await p.click('#menu-dxf');await p.waitForTimeout(300);
+  if((await p.isChecked('#output-explode-hatch'))!==explode)await p.click('#output-explode-hatch');
+  const dl=p.waitForEvent('download');await p.click('#output-download');const d=await dl;await d.saveAs(file);await p.keyboard.press('Escape');
+  const t=fs.readFileSync(file,'utf8').split(/\r\n/);const ents=[];for(let i=0;i<t.length-1;i+=2){if(t[i]==='0')ents.push(t[i+1]);}return {t,ents};};
+ let r=await dxf(true,'out/hatch_lines.dxf');
+ const lines=r.ents.filter(x=>x==='LINE').length;console.log('exploded: LINE',lines,'HATCH',r.ents.filter(x=>x==='HATCH').length);
+ assert(lines>4+10&&!r.ents.includes('HATCH'),'hatch written as lines');
+ // every hatch line lies inside the 30x30 square
+ {const t=r.t;let bad=0;for(let i=0;i<t.length;i++)if(t[i]==='10'||t[i]==='11'){const x=+t[i+1],y=+t[i+3];if(t[i+2]===(t[i]==='10'?'20':'21')&&(x<-10.0001||x>40.0001))bad++;}assert.equal(bad,0);}
+ r=await dxf(false,'out/hatch_entity.dxf');assert(r.ents.includes('HATCH'),'HATCH kept when unchecked');
+ await p.click('#export-button');await p.click('#menu-dxf');await p.waitForTimeout(200);assert.equal(await p.isChecked('#output-explode-hatch'),false,'choice remembered');await p.click('#output-explode-hatch');await p.keyboard.press('Escape');
 
  // 2. rect split by a line from edge to edge (T-junctions) -> only the clicked half
  await open(doc('split',[{type:'rect',x:0,y:0,x2:100,y2:60,id:id()},L(40,0,40,60)]));

@@ -109,8 +109,74 @@
     const result2 = printSVG(doc, options), p = result2.paper;
     return { ...result2, html: `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>${xml(options.name || "\u56F3\u9762")}</title><style>@page{size:${n(p.width)}mm ${n(p.height)}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:white}svg{display:block} @media print{html,body{width:${n(p.width)}mm;height:${n(p.height)}mm}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><\/head><body>${result2.svg}<\/body><\/html>` };
   }
+  // Pattern lines of a hatch, clipped to its loops (even-odd), as [[p, q], ...].
+  function hatchPatternSegments(loops, angle, spacing) {
+    const a = angle * rad, u = { x: Math.cos(a), y: Math.sin(a) }, v = { x: -u.y, y: u.x }, out = [];
+    const edges = loops.flatMap((l) => l.map((p, i) => [p, l[(i + 1) % l.length]]).filter(([p, q]) => p.x !== q.x || p.y !== q.y));
+    const along = (p) => p.x * u.x + p.y * u.y, across = (p) => p.x * v.x + p.y * v.y;
+    const ys = edges.flatMap(([p]) => [across(p)]), lo = Math.min(...ys), hi = Math.max(...ys);
+    if (!Number.isFinite(lo) || (hi - lo) / spacing > 2e5) return out;
+    for (let k = Math.ceil(lo / spacing); k * spacing <= hi; k++) {
+      const y = k * spacing, xs = [];
+      for (const [p, q] of edges) {
+        const yp = across(p), yq = across(q);
+        if (yp > y !== yq > y) xs.push(along(p) + (along(q) - along(p)) * (y - yp) / (yq - yp));
+      }
+      xs.sort((m, n2) => m - n2);
+      for (let i = 0; i + 1 < xs.length; i += 2) {
+        if (xs[i + 1] - xs[i] < 1e-9) continue;
+        const P = (x) => ({ x: u.x * x + v.x * y, y: u.y * x + v.y * y });
+        out.push([P(xs[i]), P(xs[i + 1])]);
+      }
+    }
+    return out;
+  }
+  // Triangles of a simple polygon (ear clipping); null when it cannot be split cleanly.
+  function polygonTriangles(raw) {
+    let ps = raw.length > 3 && Math.hypot(raw[0].x - raw.at(-1).x, raw[0].y - raw.at(-1).y) < 1e-8 ? raw.slice(0, -1) : [...raw];
+    const signed = ps.reduce((t, p, i) => { const q = ps[(i + 1) % ps.length]; return t + p.x * q.y - q.x * p.y; }, 0);
+    if (signed < 0) ps = ps.reverse();
+    const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x), tris = [];
+    const inTri = (p, a, b, c) => cross(a, b, p) > 0 && cross(b, c, p) > 0 && cross(c, a, p) > 0;
+    let guard = 0;
+    while (ps.length > 3 && guard++ < 1e5) {
+      let cut = false;
+      for (let i = 0; i < ps.length; i++) {
+        const a = ps[(i - 1 + ps.length) % ps.length], b = ps[i], c = ps[(i + 1) % ps.length];
+        if (cross(a, b, c) <= 0 || ps.some((p) => p !== a && p !== b && p !== c && inTri(p, a, b, c))) continue;
+        tris.push([a, b, c]);
+        ps.splice(i, 1);
+        cut = true;
+        break;
+      }
+      if (!cut) return null;
+    }
+    if (ps.length === 3) tris.push(ps);
+    return tris;
+  }
+  // Jw_cad and some other programs ignore HATCH: write hatches as lines and fills as SOLID triangles instead.
+  function explodeFills(items, warnings) {
+    const out = [];
+    for (const e of items) {
+      if (e.type === "hatch") {
+        for (const angle of e.cross ? [e.angle, e.angle + 90] : [e.angle]) for (const [p, q] of hatchPatternSegments(e.loops, angle, e.spacing)) out.push({ type: "line", x: p.x, y: p.y, x2: q.x, y2: q.y, style: { ...e.style, entityLineTypeOverride: true, lineType: "solid" } });
+        continue;
+      }
+      if (e.type === "fill") {
+        const tris = e.loops.length === 1 ? polygonTriangles(e.loops[0]) : null;
+        if (tris) {
+          for (const t of tris) out.push({ type: "solid", points: t, style: e.style });
+          continue;
+        }
+        warnings.push("\u7A74\u306E\u3042\u308B\u5857\u308A\u3064\u3076\u3057\u306F DXF \u306E\u30CF\u30C3\u30C1\u306E\u307E\u307E\u51FA\u529B\u3057\u307E\u3057\u305F\u3002");
+      }
+      out.push(e);
+    }
+    return out;
+  }
   function exportDXF(doc, options = {}) {
     const scene = outputScene(doc, options), out = [];
+    if (options.explodeHatch) scene.items = explodeFills(scene.items, scene.warnings);
     let handle = 256;
     const h2 = () => (++handle).toString(16).toUpperCase();
     const put = (...pairs) => {
@@ -214,6 +280,13 @@
           pos2(11, t.x, t.y);
           put(100, "AcDbText", 73, 0);
         }
+      } else if (e.type === "solid") {
+        start2("SOLID", "AcDbTrace", l);
+        const [a, b, c] = e.points;
+        pos2(10, a.x, a.y);
+        pos2(11, b.x, b.y);
+        pos2(12, c.x, c.y);
+        pos2(13, c.x, c.y);
       } else if (e.type === "fill" || e.type === "hatch") {
         const solid = e.type === "fill";
         start2("HATCH", "AcDbHatch", l);
