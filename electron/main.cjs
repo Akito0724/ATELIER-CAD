@@ -4,10 +4,11 @@ const {pathToFileURL}=require('node:url'),{randomUUID}=require('node:crypto');
 const entry=path.join(__dirname,'app','index.html');
 let win,ready=false,pending=[];
 const files=new Map();
-const fileArg=args=>args.filter(a=>typeof a==='string'&&/\.atelier$/i.test(a)&&path.isAbsolute(a));
+const fileArg=args=>args.filter(a=>typeof a==='string'&&/\.(atelier|dxf)$/i.test(a)&&path.isAbsolute(a));
 function allowed(e){return win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame&&e.senderFrame.url===pathToFileURL(entry).href;}
 function remember(file){for(const [token,p]of files)if(p===file)return token;const token=randomUUID();files.set(token,file);return token;}
-function load(file){if(fs.statSync(file).size>16e6)throw Error('16 MB以下の図面を開いてください。');return {text:fs.readFileSync(file,'utf8'),name:path.basename(file),token:/\.atelier$/i.test(file)?remember(file):null};}
+// A DXF opened from Explorer goes to the DXF import (bytes: its text encoding is detected there).
+function load(file){if(fs.statSync(file).size>16e6)throw Error('16 MB以下の図面を開いてください。');if(/\.dxf$/i.test(file))return {dxf:new Uint8Array(fs.readFileSync(file)),name:path.basename(file)};return {text:fs.readFileSync(file,'utf8'),name:path.basename(file),token:/\.atelier$/i.test(file)?remember(file):null};}
 function deliver(){if(!ready||!win)return;for(const p of pending.splice(0))try{win.webContents.send('atelier:file',load(p));}catch(e){dialog.showErrorBox('図面を開けません',e.message);}}
 const os=require('node:os');
 const logDir=path.join(app.getPath('userData'),'diagnostics');
@@ -17,7 +18,7 @@ function log(event,details={}){try{fs.mkdirSync(logDir,{recursive:true});if(fs.e
 const compatible=process.argv.includes('--compatible');
 if(compatible)app.disableHardwareAcceleration();
 function markStart(){try{previous=fs.existsSync(marker);fs.mkdirSync(logDir,{recursive:true});fs.writeFileSync(marker,'pending');}catch{}log('start',{version:app.getVersion(),platform:process.platform,arch:process.arch,os:os.release(),compatible,previousIncomplete:previous});}
-function restartCompatible(){app.relaunch({args:process.argv.slice(1).filter(a=>!a.endsWith('.atelier')&&a!=='--compatible').concat('--compatible')});app.quit();}
+function restartCompatible(){app.relaunch({args:process.argv.slice(1).filter(a=>!/\.(atelier|dxf)$/i.test(a)&&a!=='--compatible').concat('--compatible')});app.quit();}
 function failure(reason){log('failure',{reason});if(failureShown||!app.isReady())return;failureShown=true;clearTimeout(startTimer);dialog.showMessageBox(win&&!win.isDestroyed()?win:undefined,{type:'error',title:'ATELIER CAD 起動診断',message:'作図画面を開始できませんでした。',detail:'図面や設定は削除していません。互換起動または診断ログの確認をお試しください。',buttons:['互換起動する','ログの場所を開く','終了'],defaultId:0,cancelId:2}).then(({response})=>{if(response===0)restartCompatible();else if(response===1){require('electron').shell.openPath(logDir);app.quit();}else app.quit();});}
 process.on('uncaughtException',e=>{log('main-exception',{name:e?.name||'Error'});if(app.isReady())failure('main-exception');else process.exitCode=1;});
 process.on('unhandledRejection',e=>{log('main-rejection',{name:e?.name||'Error'});if(app.isReady())failure('main-rejection');});
@@ -72,7 +73,7 @@ ipcMain.on('atelier:ready',e=>{if(allowed(e)){ready=true;deliver();}});
 // Links the About dialog may open. Keep in sync with PROJECT_LINKS in src/js/app/wiring.js.
 const LINKS={source:'https://github.com/Akito0724/ATELIER-CAD',support:'https://moegilab.booth.pm/items/9330076'};
 ipcMain.on('atelier:open-link',(e,id)=>{if(!allowed(e)||typeof id!=='string'||!Object.hasOwn(LINKS,id)||!/^https:\/\//.test(LINKS[id]))return;require('electron').shell.openExternal(LINKS[id]);});
-ipcMain.on('atelier:open',e=>{if(!allowed(e)){e.returnValue={error:'アクセスできません。'};return;}try{const selected=dialog.showOpenDialogSync(win,{title:'ATELIER図面を開く',properties:['openFile'],filters:[{name:'ATELIER図面',extensions:['atelier','json']}]});e.returnValue=selected?load(selected[0]):{canceled:true};}catch(err){e.returnValue={error:err.message};}});
+ipcMain.on('atelier:open',e=>{if(!allowed(e)){e.returnValue={error:'アクセスできません。'};return;}try{const selected=dialog.showOpenDialogSync(win,{title:'ATELIER図面を開く',properties:['openFile'],filters:[{name:'図面（ATELIER・DXF）',extensions:['atelier','json','dxf']},{name:'ATELIER図面',extensions:['atelier','json']},{name:'DXF',extensions:['dxf']}]});e.returnValue=selected?load(selected[0]):{canceled:true};}catch(err){e.returnValue={error:err.message};}});
 ipcMain.on('atelier:save',(e,r)=>{
  if(!allowed(e)){e.returnValue={error:'アクセスできません。'};return;}
  try{

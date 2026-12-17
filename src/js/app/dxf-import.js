@@ -147,7 +147,7 @@ ${result2.entities.length.toLocaleString()} \u8981\u7D20\uFF1A` + Object.entries
       $("dxf-error").textContent = "\u53D6\u308A\u8FBC\u307F\u5931\u6557\uFF1A" + error.message;
     }
   };
-function openDesktopDocument(result){if(result.canceled)return;if(result.error){status('読み込み失敗：'+result.error);return;}try{const loaded=readNativeFile(JSON.parse(result.text)),id=addDocument(loaded,loaded.name);documentTabs.find(t=>t.id===id).fileToken=result.token;status('図面を新しいタブに読み込みました');}catch(err){status('読み込み失敗：'+err.message);}}
+function openDesktopDocument(result){if(result.canceled)return;if(result.error){status('読み込み失敗：'+result.error);return;}if(result.dxf){beginDxfImport(new File([result.dxf],result.name||'図面.dxf'));return;}try{const loaded=readNativeFile(JSON.parse(result.text)),id=addDocument(loaded,loaded.name);documentTabs.find(t=>t.id===id).fileToken=result.token;status('図面を新しいタブに読み込みました');}catch(err){status('読み込み失敗：'+err.message);}}
   $("open").onclick=()=>{if(window.atelierDesktop)openDesktopDocument(window.atelierDesktop.open());else $("file").click();};
   $("file").onchange = async (e) => {
     const f = e.target.files[0];

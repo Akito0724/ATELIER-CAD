@@ -17,6 +17,7 @@ node t_recovery.js | tail -1
 node t_hatchcheck.js | tail -1
 node t_print_range.js | tail -1
 node t_dialog_reopen.js | tail -1
+node t_desktop_dxf.js | tail -1
 node t_nest.js | tail -1
 node t_nest_ui.js | tail -1
 node t_svg.js | tail -1

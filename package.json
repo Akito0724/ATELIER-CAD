@@ -16,17 +16,30 @@
     "appId": "io.github.akito0724.ateliercad",
     "productName": "ATELIER CAD",
     "copyright": "Copyright (C) 2026 Akito0724",
-    "directories": { "app": "dist/app", "output": "dist/installer", "buildResources": "build-resources" },
+    "directories": {
+      "app": "dist/app",
+      "output": "dist/installer",
+      "buildResources": "build-resources"
+    },
     "asar": true,
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "src/assets/icon.png"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "installerLanguages": ["ja_JP"],
+      "installerLanguages": [
+        "ja_JP"
+      ],
       "language": "1041",
       "license": "build-resources/license.txt",
       "shortcutName": "ATELIER CAD",
@@ -36,6 +49,18 @@
       "include": "build-resources/installer.nsh",
       "artifactName": "ATELIER-CAD-Setup-${version}.exe"
     },
-    "fileAssociations": [{ "ext": "atelier", "name": "ATELIER.CAD.Drawing", "description": "ATELIER CAD 図面" }]
+    "fileAssociations": [
+      {
+        "ext": "atelier",
+        "name": "ATELIER.CAD.Drawing",
+        "description": "ATELIER CAD 図面"
+      },
+      {
+        "ext": "dxf",
+        "name": "ATELIER.CAD.DXF",
+        "description": "DXF 図面",
+        "role": "Viewer"
+      }
+    ]
   }
 }
